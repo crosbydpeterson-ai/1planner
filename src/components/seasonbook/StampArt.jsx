@@ -59,22 +59,22 @@ export default function StampArt({ reward, isOwned, petDisplay, themeDisplay, tr
   if (!isOwned) {
     if (reward.type === 'song' || reward.type === 'playlist') {
       return (
-        <div className="relative w-full h-full bg-[#EAE2D3] flex items-center justify-center overflow-hidden">
-          <Sparkle className="top-3 left-4 text-[#B9A9C9]" />
-          <Sparkle className="top-6 right-6 text-[#B9A9C9]" />
+        <div className="relative w-full h-full bg-white/50 flex items-center justify-center overflow-hidden">
+          <Sparkle className="top-3 left-4 text-slate-400" />
+          <Sparkle className="top-6 right-6 text-slate-400" />
           <div className="w-[72%] h-[72%] rounded-full bg-[#C9BCD6] shadow-inner flex items-center justify-center">
-            <div className="w-[44%] h-[44%] rounded-full bg-[#EAE2D3]" />
+            <div className="w-[44%] h-[44%] rounded-full bg-white/50" />
           </div>
         </div>
       );
     }
     const shape = reward.type === 'pet' ? BUILTIN_SHAPES[reward.value] || 'pet' : reward.type;
     return (
-      <div className="relative w-full h-full bg-[#EAE2D3] flex items-center justify-center overflow-hidden">
-        <Sparkle className="top-3 left-4 text-[#B9A9C9]" />
-        <Sparkle className="top-6 right-6 text-[#B9A9C9]" />
-        <Sparkle className="bottom-4 left-8 text-[#C9BCD6]" />
-        <Sparkle className="bottom-6 right-4 text-[#C9BCD6]" />
+      <div className="relative w-full h-full bg-white/50 flex items-center justify-center overflow-hidden">
+        <Sparkle className="top-3 left-4 text-slate-400" />
+        <Sparkle className="top-6 right-6 text-slate-400" />
+        <Sparkle className="bottom-4 left-8 text-slate-300" />
+        <Sparkle className="bottom-6 right-4 text-slate-300" />
         <SilhouetteIcon type={shape} />
       </div>
     );

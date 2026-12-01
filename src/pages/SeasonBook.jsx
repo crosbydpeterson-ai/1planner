@@ -12,7 +12,6 @@ import { equipPet, equipTheme, equipTitle } from '@/lib/equipHelpers';
 import { broadcastThemeChange } from '@/lib/themeSync';
 import { PETS } from '@/components/quest/PetCatalog';
 import { THEMES } from '@/components/quest/ThemeCatalog';
-import SeasonBookDecor from '@/components/seasonbook/SeasonBookDecor';
 import SeasonBookHeader from '@/components/seasonbook/SeasonBookHeader';
 import SeasonSelector from '@/components/seasonbook/SeasonSelector';
 import SeasonPanel from '@/components/seasonbook/SeasonPanel';
@@ -243,15 +242,14 @@ export default function SeasonBook() {
     ).length;
   }, [profile, selectedSeason, claimedKeys]);
 
-  const bgClass =
-    'relative min-h-screen bg-[radial-gradient(ellipse_at_top,_#8A5CF6_0%,_#6A3FE0_30%,_#4B25B8_65%,_#2E1480_100%)] px-4 py-5 md:px-8 md:py-6 pb-36';
+  const bgClass = 'relative min-h-screen w-full px-4 lg:px-8 xl:px-12 2xl:px-16 pb-36';
 
   // --- Render ---
 
   if (loading) {
     return (
       <div className={bgClass + ' flex items-center justify-center'}>
-        <div className="animate-spin w-8 h-8 border-4 border-purple-300 border-t-transparent rounded-full" />
+        <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" />
       </div>
     );
   }
@@ -271,7 +269,7 @@ export default function SeasonBook() {
   if (seasonsError) {
     return (
       <div className={bgClass}>
-        <div className="mx-auto max-w-[1340px] space-y-5">
+        <div className="space-y-5">
           <SeasonBookHeader />
           <ErrorCard title="Couldn't load seasons" onRetry={loadData} />
         </div>
@@ -281,19 +279,18 @@ export default function SeasonBook() {
 
   return (
     <div className={bgClass}>
-      <SeasonBookDecor />
-      <div className="relative mx-auto max-w-[1340px] space-y-5">
+      <div className="space-y-5">
         <SeasonBookHeader />
 
         {seasons.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-[28px] border-[4px] border-violet-300 bg-white/10 p-12 text-center shadow-[0_12px_0_rgba(0,0,0,0.25)]"
+            className="rounded-2xl border border-white/20 bg-white/20 p-12 text-center shadow-lg backdrop-blur-xl"
           >
-            <BookOpen className="w-12 h-12 mx-auto text-yellow-300 mb-3" />
-            <h3 className="text-2xl font-black uppercase text-white mb-2">Your Season Book starts here</h3>
-            <p className="text-white/70 font-bold uppercase text-sm">
+            <BookOpen className="w-12 h-12 mx-auto text-indigo-400 mb-3" />
+            <h3 className="text-xl font-bold text-slate-800 mb-1">Your Season Book starts here</h3>
+            <p className="text-sm text-slate-500">
               Your current season and finished seasons will appear here.
             </p>
           </motion.div>
@@ -327,11 +324,11 @@ export default function SeasonBook() {
 
 function ErrorCard({ title, onRetry }) {
   return (
-    <div className="rounded-[28px] border-[4px] border-red-300/40 bg-white/10 p-10 text-center shadow-[0_12px_0_rgba(0,0,0,0.25)]">
-      <AlertCircle className="w-12 h-12 mx-auto text-red-300 mb-3" />
-      <h3 className="text-xl font-black uppercase text-white mb-2">{title}</h3>
-      <p className="text-white/60 text-sm mb-5">Check your connection and try again.</p>
-      <Button onClick={onRetry} className="bg-purple-600 hover:bg-purple-700 text-white">
+    <div className="rounded-2xl border border-white/20 bg-white/20 p-10 text-center shadow-lg backdrop-blur-xl">
+      <AlertCircle className="w-12 h-12 mx-auto text-rose-400 mb-3" />
+      <h3 className="text-xl font-bold text-slate-800 mb-1">{title}</h3>
+      <p className="text-sm text-slate-500 mb-5">Check your connection and try again.</p>
+      <Button onClick={onRetry} className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">
         <RefreshCw className="w-4 h-4 mr-2" /> Retry
       </Button>
     </div>

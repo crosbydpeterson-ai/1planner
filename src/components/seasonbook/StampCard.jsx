@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import { PETS } from '@/components/quest/PetCatalog';
 import { THEMES } from '@/components/quest/ThemeCatalog';
 import StampArt from '@/components/seasonbook/StampArt';
-import { getStampMaskStyle } from '@/components/seasonbook/stampMask';
 import { isPetEquipped, isThemeEquipped, isTitleEquipped } from '@/lib/equipHelpers';
 import { claimKeyForStorage, getRewardLane, isRewardClaimed } from '@/lib/seasonStudio';
 
@@ -33,15 +32,6 @@ export function isRewardOwned(reward, rewardIndex, seasonId, profile, claimedKey
   if (reward.type === 'playlist') return (profile.unlockedPlaylistIds || []).includes(reward.value);
   return isRewardClaimed(claimedKeys, seasonId, reward, rewardIndex);
 }
-
-const STAMP_MASK = getStampMaskStyle(7, 26);
-const PAPER_TEXTURE = {
-  backgroundColor: '#F8F1E3',
-  backgroundImage:
-    'radial-gradient(rgba(120,90,60,0.06) 1px, transparent 1px), radial-gradient(rgba(120,90,60,0.04) 1px, transparent 1px)',
-  backgroundSize: '7px 7px, 11px 11px',
-  backgroundPosition: '0 0, 3px 5px',
-};
 
 export default function StampCard({ reward, rewardIndex, isOwned, petCache, themeCache, trackCache, playlistCache, profile, onEquip, equipping, equippingKey }) {
   const [imgError, setImgError] = useState(false);
@@ -106,71 +96,76 @@ export default function StampCard({ reward, rewardIndex, isOwned, petCache, them
 
   const displayName = isOwned ? (petDisplay?.name || themeDisplay?.name || trackDisplay?.name || playlistDisplay?.name || reward.name || reward.value || 'Reward') : '???';
   const ariaLabel = isOwned ? displayName : `Uncollected ${reward.type === 'magic_egg' ? 'egg' : reward.type} reward`;
-  const trackPill = isPlus ? 'bg-[#FF4FA3] text-white' : 'bg-[#2ED3F0] text-[#0B3A55]';
+  const lanePill = isPlus ? 'bg-fuchsia-500/20 text-fuchsia-700' : 'bg-sky-500/15 text-sky-700';
 
   return (
-    <div className="relative drop-shadow-[0_6px_0_rgba(30,10,80,0.35)]" role="img" aria-label={ariaLabel}>
+    <div
+      role="img"
+      aria-label={ariaLabel}
+      className={cn(
+        'relative rounded-2xl border p-3 shadow-md backdrop-blur-xl transition-all',
+        isPlus
+          ? 'border-fuchsia-300/50 bg-gradient-to-b from-fuchsia-500/20 to-purple-500/15'
+          : 'border-sky-300/50 bg-gradient-to-b from-sky-400/20 to-indigo-500/15',
+        isEquipped && 'ring-2 ring-emerald-400/60'
+      )}
+    >
       {isOwned && (
-        <div className="absolute -top-3 -right-3 z-10 w-11 h-11 rounded-full bg-[#22C55E] border-[3px] border-white shadow-md flex items-center justify-center">
-          <Check className="w-6 h-6 text-white" strokeWidth={4} />
+        <div className="absolute -top-2 -right-2 z-10 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow">
+          <Check className="h-4 w-4 text-white" strokeWidth={4} />
         </div>
       )}
 
-      <div style={{ ...STAMP_MASK, ...PAPER_TEXTURE }} className="p-[16px] pt-[12px] flex flex-col">
-        <div className="flex items-center justify-between h-5 px-0.5">
-          <span className="text-[11px] font-bold text-[#A08BC8]">#{String(rewardIndex + 1).padStart(3, '0')}</span>
-          {!isOwned && <span className="text-[10px] font-bold text-[#B5A6CF]">{isPlus ? 'Plus' : 'Free'}</span>}
-        </div>
-
-        <div className="mt-1 aspect-[16/10] w-full rounded-lg overflow-hidden ring-1 ring-black/5">
-          <StampArt reward={reward} isOwned={isOwned} petDisplay={petDisplay} themeDisplay={themeDisplay} trackDisplay={trackDisplay} playlistDisplay={playlistDisplay} imgError={imgError} onImgError={() => setImgError(true)} />
-        </div>
-
-        <div className="mt-3 text-center text-[15px] md:text-base font-extrabold leading-tight text-[#3E1F7A] line-clamp-1 min-h-[20px]" aria-hidden="true">
-          {displayName}
-        </div>
-        <div className="mt-1.5 flex justify-center" aria-hidden="true">
-          <span className={cn('text-[11px] font-bold px-4 py-0.5 rounded-full', isOwned ? trackPill : 'bg-[#E4DDEC] text-[#7E7396]')}>
-            {isOwned ? (isPlus ? 'Plus' : 'Free') : 'Not collected'}
-          </span>
-        </div>
-
-        {showEquipArea && (
-          <div className="mt-1.5 mb-1 flex justify-center">
-            {assetMissing ? (
-              <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-[#E4DDEC] text-[#9A8AB0]">Asset missing</span>
-            ) : isEquipped ? (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-3 py-1 rounded-full bg-[#4ADE80] text-white shadow-sm">
-                <Check className="w-3 h-3" strokeWidth={4} /> Equipped
-              </span>
-            ) : (
-              <button
-                type="button"
-                disabled={equipping}
-                onClick={() => onEquip?.(reward, rewardIndex)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 text-[12px] font-bold px-4 py-1.5 rounded-full border-2 transition-colors min-h-[36px]',
-                  isThisEquipping
-                    ? 'bg-[#7C4DFF] border-[#B79CFF] text-white cursor-wait'
-                    : 'bg-[#6A3FE0] border-[#B79CFF] text-white hover:bg-[#7C4DFF] active:bg-[#5730C4]',
-                  equipping && !isThisEquipping && 'opacity-50 cursor-not-allowed hover:bg-[#6A3FE0]'
-                )}
-              >
-                {isThisEquipping ? (
-                  <>
-                    <span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                    Equipping…
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-3 h-3" /> {EQUIP_LABEL[reward.type]}
-                  </>
-                )}
-              </button>
-            )}
-          </div>
-        )}
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-semibold text-slate-500">#{String(rewardIndex + 1).padStart(3, '0')}</span>
+        <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide', isOwned ? lanePill : 'bg-white/40 text-slate-500')}>
+          {isOwned ? (isPlus ? 'Plus' : 'Free') : 'Not collected'}
+        </span>
       </div>
+
+      <div className="mt-2 aspect-[16/10] w-full overflow-hidden rounded-xl bg-white/40">
+        <StampArt reward={reward} isOwned={isOwned} petDisplay={petDisplay} themeDisplay={themeDisplay} trackDisplay={trackDisplay} playlistDisplay={playlistDisplay} imgError={imgError} onImgError={() => setImgError(true)} />
+      </div>
+
+      <div className="mt-2 text-center text-sm font-semibold leading-tight text-slate-800 line-clamp-1 min-h-[20px]" aria-hidden="true">
+        {displayName}
+      </div>
+
+      {showEquipArea && (
+        <div className="mt-2 flex justify-center">
+          {assetMissing ? (
+            <span className="rounded-xl bg-white/40 px-3 py-1 text-[11px] font-semibold text-slate-500">Asset missing</span>
+          ) : isEquipped ? (
+            <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-500/20 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+              <Check className="w-3 h-3" strokeWidth={4} /> Equipped
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={equipping}
+              onClick={() => onEquip?.(reward, rewardIndex)}
+              className={cn(
+                'inline-flex min-h-[32px] items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-white transition-colors',
+                isThisEquipping
+                  ? 'bg-indigo-400 cursor-wait'
+                  : 'bg-indigo-600 hover:bg-indigo-700',
+                equipping && !isThisEquipping && 'opacity-50 cursor-not-allowed hover:bg-indigo-600'
+              )}
+            >
+              {isThisEquipping ? (
+                <>
+                  <span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  Equipping…
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3 h-3" /> {EQUIP_LABEL[reward.type]}
+                </>
+              )}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
