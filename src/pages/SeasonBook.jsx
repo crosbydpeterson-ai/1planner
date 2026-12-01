@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { isRewardOwned } from '@/components/seasonbook/StampCard';
 import { isSeasonVisibleToStudents } from '@/lib/seasonStudio';
 import { equipPet, equipTheme, equipTitle } from '@/lib/equipHelpers';
+import { broadcastThemeChange } from '@/lib/themeSync';
 import { PETS } from '@/components/quest/PetCatalog';
 import { THEMES } from '@/components/quest/ThemeCatalog';
 import SeasonBookDecor from '@/components/seasonbook/SeasonBookDecor';
@@ -188,14 +189,14 @@ export default function SeasonBook() {
         result = await equipPet(profile, reward.value);
         if (result.ok) {
           toast.success(`${label.emoji} ${label.name} equipped!`);
-          window.dispatchEvent(new Event('themeUpdated'));
+          broadcastThemeChange(result.profile, { customPets: Object.values(petCache), customThemes: Object.values(themeCache) });
         }
       } else if (reward.type === 'theme') {
         const name = resolveThemeName(reward.value);
         result = await equipTheme(profile, reward.value);
         if (result.ok) {
           toast.success(`${name} theme equipped!`);
-          window.dispatchEvent(new Event('themeUpdated'));
+          broadcastThemeChange(result.profile, { customPets: Object.values(petCache), customThemes: Object.values(themeCache) });
         }
       } else if (reward.type === 'title') {
         const title = (reward.value || reward.name || '').trim();

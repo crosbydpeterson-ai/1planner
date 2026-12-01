@@ -44,53 +44,53 @@ function RewardCard({ reward, index, tier, userXp, claimedRewards, onClaim, petC
   return (
     <div className="min-w-[148px] md:min-w-[172px] snap-start">
       <div className={cn(
-        'relative rounded-[22px] border-[3px] p-2 shadow-[0_10px_0_rgba(0,0,0,0.22)]',
+        'relative rounded-2xl border p-3 shadow-md backdrop-blur-xl transition-all',
         isPlusCard
-          ? 'bg-gradient-to-b from-pink-300 to-fuchsia-500 border-yellow-300'
-          : 'bg-gradient-to-b from-sky-300 to-blue-500 border-cyan-100',
-        !canUse && 'opacity-70 grayscale-[0.2]',
-        isClaimed && 'ring-4 ring-green-300'
+          ? 'border-fuchsia-300/50 bg-gradient-to-b from-fuchsia-500/20 to-purple-500/15'
+          : 'border-sky-300/50 bg-gradient-to-b from-sky-400/20 to-indigo-500/15',
+        !canUse && 'opacity-70',
+        isClaimed && 'ring-2 ring-emerald-400/60'
       )}>
-        <div className="rounded-[16px] bg-white/18 p-3 backdrop-blur-[2px] min-h-[176px] flex flex-col justify-between">
+        <div className="flex min-h-[176px] flex-col justify-between">
           <div className="flex items-center justify-between">
-            <div className="rounded-full bg-black/25 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white">
+            <div className="rounded-full bg-white/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-700">
               {reward.xpRequired} XP
             </div>
-            <div className="rounded-full bg-black/20 p-1.5 text-white">
+            <div className="rounded-full bg-white/50 p-1.5 text-slate-600">
               {isClaimed ? <Check className="w-4 h-4" /> : !canUse ? <Lock className="w-4 h-4" /> : isUnlocked ? <Gift className="w-4 h-4" /> : <Star className="w-4 h-4" />}
             </div>
           </div>
 
           <div className="flex flex-col items-center justify-center text-center gap-3 py-3">
             {petDisplay?.image ? (
-              <img src={petDisplay.image} alt={displayName} className="w-20 h-20 rounded-2xl object-cover border-4 border-white/70 shadow-lg" />
+              <img src={petDisplay.image} alt={displayName} className="w-20 h-20 rounded-2xl object-cover border-2 border-white/70 shadow-lg" />
             ) : (
               <div className="text-6xl drop-shadow-md">{petDisplay?.emoji || REWARD_TYPE_ICONS[reward.type] || '🎁'}</div>
             )}
             <div>
-              <div className="text-white font-black text-sm leading-tight uppercase tracking-wide">{displayName}</div>
-              <div className="text-white/85 text-[11px] font-bold uppercase">{isPlusCard ? '1Pass Plus' : 'Free Track'}</div>
+              <div className="text-sm font-semibold leading-tight text-slate-800">{displayName}</div>
+              <div className="text-[11px] font-semibold uppercase text-slate-500">{isPlusCard ? '1Pass Plus' : 'Free Track'}</div>
             </div>
           </div>
 
           <div>
             {previewOnly ? (
-              <div className="w-full rounded-xl border-2 border-dashed border-white/50 bg-white/10 px-3 py-2 text-center text-[11px] font-black uppercase text-white">
+              <div className="w-full rounded-xl border border-dashed border-slate-300 bg-white/30 px-3 py-2 text-center text-[11px] font-semibold uppercase text-slate-500">
                 Preview only
               </div>
             ) : isClaimed ? (
-              <div className="w-full rounded-xl bg-green-500 px-3 py-2 text-center text-xs font-black uppercase text-white shadow-[0_4px_0_rgba(0,0,0,0.18)]">
+              <div className="w-full rounded-xl bg-emerald-500 px-3 py-2 text-center text-xs font-semibold uppercase text-white shadow-sm">
                 Claimed
               </div>
             ) : isUnlocked && canUse ? (
               <Button
                 onClick={() => onClaim?.(reward, claimIndex)}
-                className="w-full rounded-xl border-2 border-yellow-200 bg-yellow-400 text-slate-900 hover:bg-yellow-300 font-black uppercase shadow-[0_4px_0_rgba(146,93,0,0.45)]"
+                className="w-full rounded-xl bg-indigo-600 font-semibold hover:bg-indigo-700"
               >
                 Claim
               </Button>
             ) : (
-              <div className="w-full rounded-xl bg-slate-900/30 px-3 py-2 text-center text-[11px] font-black uppercase text-white">
+              <div className="w-full rounded-xl bg-white/40 px-3 py-2 text-center text-[11px] font-semibold uppercase text-slate-500">
                 {!canUse ? 'Admin Gift' : `${Math.max(reward.xpRequired - userXp, 0)} XP Left`}
               </div>
             )}
@@ -98,7 +98,7 @@ function RewardCard({ reward, index, tier, userXp, claimedRewards, onClaim, petC
         </div>
       </div>
       <div className="mt-3 flex justify-center">
-        <div className="rounded-full border-[3px] border-slate-900 bg-white px-3 py-1 text-sm font-black text-slate-900 shadow-[0_4px_0_rgba(0,0,0,0.2)]">
+        <div className="rounded-full border border-white/40 bg-white/40 px-3 py-1 text-sm font-bold text-slate-700">
           {index + 1}
         </div>
       </div>
@@ -108,24 +108,27 @@ function RewardCard({ reward, index, tier, userXp, claimedRewards, onClaim, petC
 
 function RewardLane({ title, subtitle, rewards, tier, userXp, claimedRewards, onClaim, petCache, hasPlus, previewOnly }) {
   return (
-    <div className={cn(
-      'rounded-[28px] border-[4px] p-4 md:p-5 shadow-[0_12px_0_rgba(0,0,0,0.25)]',
-      tier === 'plus'
-        ? 'bg-gradient-to-r from-fuchsia-700 via-purple-700 to-pink-700 border-yellow-300'
-        : 'bg-gradient-to-r from-violet-700 via-indigo-700 to-violet-700 border-violet-300'
-    )}>
+    <div className="rounded-2xl border border-white/20 bg-white/20 p-4 shadow-lg backdrop-blur-xl md:p-5">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-white text-xl md:text-2xl font-black uppercase tracking-wide">{title}</h3>
-          <p className="text-white/80 text-xs md:text-sm font-bold uppercase">{subtitle}</p>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-800">{title}</h3>
+            <span className={cn(
+              'rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
+              tier === 'plus' ? 'bg-fuchsia-500/20 text-fuchsia-700' : 'bg-indigo-500/15 text-indigo-700'
+            )}>
+              {tier === 'plus' ? 'Plus' : 'Free'}
+            </span>
+          </div>
+          <p className="text-xs text-slate-500">{subtitle}</p>
         </div>
         {tier === 'plus' && (
           <div className={cn(
-            'rounded-2xl border-[3px] px-4 py-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.2)]',
-            hasPlus ? 'bg-yellow-400 border-yellow-100 text-slate-900' : 'bg-slate-900/25 border-white/20 text-white'
+            'rounded-xl px-3 py-1.5 text-center',
+            hasPlus ? 'bg-emerald-500/20 text-emerald-700' : 'bg-white/40 text-slate-500'
           )}>
-            <div className="text-[10px] font-black uppercase">1Pass Plus</div>
-            <div className="text-xs font-black uppercase">{hasPlus ? 'Gifted' : 'Locked'}</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide">1Pass Plus</div>
+            <div className="text-xs font-bold uppercase">{hasPlus ? 'Gifted' : 'Locked'}</div>
           </div>
         )}
       </div>
@@ -195,19 +198,19 @@ export default function SeasonRewards({ season, userXp, claimedRewards = [], onC
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-4 rounded-[24px] border-[4px] border-yellow-300 bg-gradient-to-r from-orange-400 via-yellow-300 to-amber-400 px-5 py-4 text-slate-900 shadow-[0_10px_0_rgba(0,0,0,0.25)]">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/20 bg-white/20 px-4 py-4 shadow-lg backdrop-blur-xl md:px-5">
         <div className="flex items-center gap-3">
-          <div className="rounded-2xl bg-slate-900 p-3 text-white shadow-[0_6px_0_rgba(0,0,0,0.25)]">
-            <Sparkles className="w-6 h-6" />
+          <div className="rounded-xl bg-indigo-500 p-2.5 text-white shadow-md">
+            <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xl md:text-2xl font-black uppercase tracking-wide">1Pass Rewards</div>
-            <div className="text-xs md:text-sm font-bold uppercase opacity-80">Free lane + admin gifted 1Pass Plus lane</div>
+            <div className="text-lg font-bold text-slate-800">1Pass Rewards</div>
+            <div className="text-xs text-slate-500">Free lane plus the admin gifted 1Pass Plus lane</div>
           </div>
         </div>
-        <div className="rounded-2xl bg-white/70 px-4 py-2 border-[3px] border-white text-right shadow-[0_6px_0_rgba(0,0,0,0.15)]">
-          <div className="text-[10px] font-black uppercase">Current XP</div>
-          <div className="text-lg font-black">{userXp}</div>
+        <div className="rounded-xl border border-white/30 bg-white/40 px-4 py-2 text-right">
+          <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Current XP</div>
+          <div className="text-base font-bold text-slate-800">{userXp}</div>
         </div>
       </div>
 

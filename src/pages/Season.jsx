@@ -9,6 +9,7 @@ import LoadErrorCard from '@/components/common/LoadErrorCard';
 import { Sparkles, ArrowLeft, Calendar, Zap, Crown, Star, BookOpen } from 'lucide-react';
 import LockedOverlay from '@/components/common/LockedOverlay';
 import { Button } from '@/components/ui/button';
+import GlassIcon from '@/components/ui/GlassIcon';
 import { format, differenceInDays } from 'date-fns';
 import SeasonRewards from '@/components/quest/SeasonRewards';
 import { toast } from 'sonner';
@@ -320,33 +321,34 @@ export default function Season() {
   const maxXp = season?.rewards?.length > 0 ? Math.max(...season.rewards.map(r => r.xpRequired || 0)) : 200;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#7c3aed_0%,_#581c87_35%,_#2e1065_100%)] px-4 py-5 md:px-6 md:py-6">
-      <div className="mx-auto max-w-[1500px] space-y-5">
+    <div className="min-h-screen w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
+      <div className="space-y-5">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between gap-4"
+          className="flex flex-wrap items-center justify-between gap-4"
         >
-          <div className="flex items-center gap-3 md:gap-4">
+          <div className="flex items-center gap-3">
             <Link to={createPageUrl('Dashboard')}>
-              <Button variant="ghost" size="icon" className="rounded-2xl border-2 border-white/20 bg-black/20 text-white hover:bg-white/10 hover:text-white">
+              <Button variant="ghost" size="icon" className="rounded-xl">
                 <ArrowLeft className="w-5 h-5" />
               </Button>
             </Link>
+            <GlassIcon icon={Sparkles} color="purple" />
             <div>
-              <div className="text-white/70 text-xs md:text-sm font-black uppercase tracking-[0.2em]">1planner</div>
-              <h1 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-white">1Pass</h1>
+              <h1 className="text-2xl font-bold text-slate-800">1Pass</h1>
+              <p className="text-sm text-slate-500">Season rewards &amp; your XP track</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <Link to={createPageUrl('SeasonBook')}>
-              <Button variant="ghost" className="rounded-2xl border-2 border-white/20 bg-black/20 text-white hover:bg-white/10 hover:text-white text-xs font-black uppercase h-auto py-2 px-3">
-                <BookOpen className="w-4 h-4 mr-1" /> Past Seasons
+              <Button variant="outline" className="rounded-xl bg-white/40">
+                <BookOpen className="w-4 h-4 mr-2" /> Past Seasons
               </Button>
             </Link>
-            <div className="rounded-2xl border-[3px] border-lime-300 bg-lime-400 px-4 py-2 text-slate-900 shadow-[0_8px_0_rgba(0,0,0,0.22)]">
-              <div className="text-[10px] md:text-xs font-black uppercase">Rewards</div>
-              <div className="text-sm md:text-base font-black">{getClaimedRewardsForSeason(profile, season).length}/{season?.rewards?.length || 0}</div>
+            <div className="rounded-xl border border-white/20 bg-white/30 px-4 py-2 text-right backdrop-blur-xl">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Rewards</div>
+              <div className="text-base font-bold text-slate-800">{getClaimedRewardsForSeason(profile, season).length}/{season?.rewards?.length || 0}</div>
             </div>
           </div>
         </motion.div>
@@ -357,55 +359,55 @@ export default function Season() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="rounded-[32px] border-[4px] border-violet-200 bg-[linear-gradient(180deg,_rgba(255,255,255,0.16),_rgba(255,255,255,0.04))] p-5 md:p-6 shadow-[0_14px_0_rgba(0,0,0,0.28)] backdrop-blur-sm"
+              className="rounded-2xl border border-white/20 bg-white/20 p-4 shadow-lg backdrop-blur-xl md:p-5"
             >
               {season.artworkUrl && (
-                <img src={season.artworkUrl} alt="" className="mb-4 h-32 w-full rounded-[24px] object-cover md:h-44" />
+                <img src={season.artworkUrl} alt="" className="mb-4 h-32 w-full rounded-xl object-cover md:h-44" />
               )}
               <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-4 py-2 text-xs font-black uppercase tracking-wide text-slate-900 shadow-[0_5px_0_rgba(0,0,0,0.18)]">
-                    <Crown className="w-4 h-4" />
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-indigo-500/15 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-indigo-700">
+                    <Crown className="w-3.5 h-3.5" />
                     1Pass Live
                   </div>
                   <div>
-                    <h2 className="text-2xl md:text-4xl font-black uppercase text-white">{season.name}</h2>
-                    <div className="mt-2 flex flex-wrap items-center gap-3 text-white/80 text-xs md:text-sm font-bold uppercase">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4" />
+                    <h2 className="text-xl font-bold text-slate-800 md:text-2xl">{season.name}</h2>
+                    <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-slate-600 md:text-sm">
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 text-slate-500" />
                         <span>{format(parseSeasonDate(season.startDate), 'MMM d')} - {format(parseSeasonDate(season.endDate), 'MMM d, yyyy')}</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Star className="w-4 h-4" />
-                        <span>{daysLeft} Days Left</span>
+                      <div className="flex items-center gap-1.5">
+                        <Star className="w-4 h-4 text-amber-500" />
+                        <span>{daysLeft} days left</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="w-full max-w-xl rounded-[28px] border-[4px] border-slate-900/20 bg-black/20 p-4">
-                  <div className="mb-2 flex items-center justify-between text-white font-black uppercase text-xs md:text-sm">
-                    <span className="flex items-center gap-2"><Zap className="w-4 h-4 text-yellow-300" /> XP Progress</span>
+                <div className="w-full max-w-xl rounded-xl border border-white/30 bg-white/30 p-4">
+                  <div className="mb-2 flex items-center justify-between text-sm font-semibold text-slate-700">
+                    <span className="flex items-center gap-1.5"><Zap className="w-4 h-4 text-indigo-500" /> XP Progress</span>
                     <span>{userXp}/{maxXp}</span>
                   </div>
-                  <div className="h-6 rounded-full border-[3px] border-slate-900/20 bg-slate-900/30 p-1">
+                  <div className="h-3 overflow-hidden rounded-full bg-white/60">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-yellow-300 via-orange-400 to-yellow-500"
+                      className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500"
                       style={{ width: `${Math.min((userXp / maxXp) * 100, 100)}%` }}
                     />
                   </div>
-                  <div className="mt-3 grid grid-cols-3 gap-3 text-center">
-                    <div className="rounded-2xl bg-white/10 px-3 py-3 text-white">
-                      <div className="text-[10px] font-black uppercase text-white/70">Your XP</div>
-                      <div className="text-lg font-black">{userXp}</div>
+                  <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-xl bg-white/40 px-3 py-2">
+                      <div className="text-[10px] font-semibold uppercase text-slate-500">Your XP</div>
+                      <div className="text-base font-bold text-slate-800">{userXp}</div>
                     </div>
-                    <div className="rounded-2xl bg-white/10 px-3 py-3 text-white">
-                      <div className="text-[10px] font-black uppercase text-white/70">Claimed</div>
-                      <div className="text-lg font-black">{getClaimedRewardsForSeason(profile, season).length}</div>
+                    <div className="rounded-xl bg-white/40 px-3 py-2">
+                      <div className="text-[10px] font-semibold uppercase text-slate-500">Claimed</div>
+                      <div className="text-base font-bold text-slate-800">{getClaimedRewardsForSeason(profile, season).length}</div>
                     </div>
-                    <div className="rounded-2xl bg-white/10 px-3 py-3 text-white">
-                      <div className="text-[10px] font-black uppercase text-white/70">1Pass Plus</div>
-                      <div className="text-lg font-black">{isPlusActive(profile) ? 'ON' : 'OFF'}</div>
+                    <div className="rounded-xl bg-white/40 px-3 py-2">
+                      <div className="text-[10px] font-semibold uppercase text-slate-500">1Pass Plus</div>
+                      <div className="text-base font-bold text-slate-800">{isPlusActive(profile) ? 'ON' : 'OFF'}</div>
                     </div>
                   </div>
                 </div>
@@ -430,11 +432,11 @@ export default function Season() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-[28px] border-[4px] border-violet-300 bg-white/10 p-12 text-center shadow-[0_12px_0_rgba(0,0,0,0.25)]"
+            className="rounded-2xl border border-white/20 bg-white/20 p-12 text-center shadow-lg backdrop-blur-xl"
           >
-            <Sparkles className="w-12 h-12 mx-auto text-yellow-300 mb-3" />
-            <h3 className="text-2xl font-black uppercase text-white mb-2">No Active 1Pass</h3>
-            <p className="text-white/70 font-bold uppercase text-sm">Check back later for the next drop.</p>
+            <Sparkles className="w-12 h-12 mx-auto text-indigo-400 mb-3" />
+            <h3 className="text-xl font-bold text-slate-800 mb-1">No Active 1Pass</h3>
+            <p className="text-sm text-slate-500">Check back later for the next drop.</p>
           </motion.div>
         )}
       </div>

@@ -21,6 +21,7 @@ import Tutorial from '@/components/tutorial/Tutorial';
 import DailyRewardsPanel from '@/components/rewards/DailyRewardsPanel';
 import { toast } from 'sonner';
 import { equipPet, equipTheme, equipTitle, isPetEquipped, isThemeEquipped, isTitleEquipped } from '@/lib/equipHelpers';
+import { broadcastThemeChange } from '@/lib/themeSync';
 import { useDailyRewardRefresh } from '@/hooks/useDailyRewardRefresh';
 
 export default function Rewards() {
@@ -125,7 +126,7 @@ export default function Rewards() {
       toast.success(`${petData?.emoji || '🎁'} ${petData?.name} equipped!`, {
         description: `${petData?.name}'s exclusive theme is now active!`
       });
-      window.dispatchEvent(new Event('themeUpdated'));
+      broadcastThemeChange(result.profile, { customThemes, customPets });
     } else if (result.error === 'no_longer_owned') {
       if (result.profile) setProfile(result.profile);
       toast.error('You have not unlocked this pet yet!');
@@ -140,7 +141,7 @@ export default function Rewards() {
     if (result.ok) {
       setProfile(result.profile);
       toast.success(`${themeName} theme equipped!`);
-      window.dispatchEvent(new Event('themeUpdated'));
+      broadcastThemeChange(result.profile, { customThemes, customPets });
     } else if (result.error === 'no_longer_owned') {
       if (result.profile) setProfile(result.profile);
       toast.error('You have not unlocked this theme yet!');
@@ -507,7 +508,7 @@ export default function Rewards() {
               <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
               <p className="text-sm text-slate-600 relative z-10">
                 <Palette className="w-4 h-4 inline mr-1 text-indigo-500" />
-                Equip a <strong>standalone theme</strong> to customize your app colors without changing your pet!
+                Equip a <strong>standalone theme</strong> to customize your app colors — it takes over from your pet's theme.
               </p>
             </motion.div>
 

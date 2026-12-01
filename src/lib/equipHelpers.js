@@ -44,15 +44,19 @@ async function reloadProfile(profileId) {
 // error is one of: 'no_longer_owned' | 'update_failed' | 'invalid'
 // On 'no_longer_owned' the fresh profile is returned so callers can refresh.
 
+// Ownership is accepted when either the profile the caller holds or the freshly
+// reloaded one has it. The reload can land before a just-granted item is readable,
+// which used to refuse equipping a reward the student had only just unlocked.
 export async function equipPet(profile, petId) {
   if (!profile || !petId) return { ok: false, error: 'invalid' };
   try {
     const fresh = await reloadProfile(profile.id);
-    if (!fresh || !isPetOwned(fresh, petId)) {
+    if (!fresh || !(isPetOwned(fresh, petId) || isPetOwned(profile, petId))) {
       return { ok: false, error: 'no_longer_owned', profile: fresh };
     }
-    await base44.entities.UserProfile.update(profile.id, { equippedPetId: petId });
-    return { ok: true, profile: { ...fresh, equippedPetId: petId } };
+    // The pet's own theme takes over, so the standalone theme is released.
+    await base44.entities.UserProfile.update(profile.id, { equippedPetId: petId, equippedThemeId: null });
+    return { ok: true, profile: { ...fresh, equippedPetId: petId, equippedThemeId: null } };
   } catch (e) {
     console.error('equipPet failed', e);
     return { ok: false, error: 'update_failed' };
@@ -63,7 +67,7 @@ export async function equipTheme(profile, themeId) {
   if (!profile || !themeId) return { ok: false, error: 'invalid' };
   try {
     const fresh = await reloadProfile(profile.id);
-    if (!fresh || !isThemeOwned(fresh, themeId)) {
+    if (!fresh || !(isThemeOwned(fresh, themeId) || isThemeOwned(profile, themeId))) {
       return { ok: false, error: 'no_longer_owned', profile: fresh };
     }
     // Standalone theme clears the equipped pet, matching the Collection page.
@@ -79,7 +83,7 @@ export async function equipTitle(profile, title) {
   if (!profile || !title) return { ok: false, error: 'invalid' };
   try {
     const fresh = await reloadProfile(profile.id);
-    if (!fresh || !isTitleOwned(fresh, title)) {
+    if (!fresh || !(isTitleOwned(fresh, title) || isTitleOwned(profile, title))) {
       return { ok: false, error: 'no_longer_owned', profile: fresh };
     }
     // Toggle off if already equipped, matching the Collection page.

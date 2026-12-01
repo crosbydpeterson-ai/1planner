@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner';
 import { colorStyle } from '@/components/theme/themeUtils';
 import { generatePetConcept, generatePetImage, createPetAndTheme } from '@/lib/eggGeneration';
+import { broadcastThemeChange } from '@/lib/themeSync';
 
 export default function MagicEggCreator({ egg, profile, onPetCreated }) {
   const [showDialog, setShowDialog] = useState(false);
@@ -98,7 +99,10 @@ export default function MagicEggCreator({ egg, profile, onPetCreated }) {
         description: 'Your new pet is now equipped!'
       });
 
-      window.dispatchEvent(new Event('themeUpdated'));
+      broadcastThemeChange(
+        { ...p, equippedPetId: petId, equippedThemeId: themeId },
+        { customPets: [pet], customThemes: [theme] }
+      );
       onPetCreated(pet, petId, theme, themeId);
       setShowDialog(false);
       setStep('idea');

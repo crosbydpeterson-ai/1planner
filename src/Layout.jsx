@@ -77,8 +77,15 @@ export default function Layout({ children, currentPageName }) {
       }
     });
 
-    // Listen for theme updates
-    const handleThemeUpdate = () => loadUserTheme();
+    // Listen for theme updates. Equip actions hand the new colours over with the
+    // event, so the background changes immediately; anything else re-reads the profile.
+    const handleThemeUpdate = (event) => {
+      if (event?.detail && 'colors' in event.detail) {
+        setThemeColors(event.detail.colors || null);
+        return;
+      }
+      loadUserTheme();
+    };
     window.addEventListener('themeUpdated', handleThemeUpdate);
     return () => {
       window.removeEventListener('themeUpdated', handleThemeUpdate);
