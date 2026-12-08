@@ -268,14 +268,18 @@ export function useMusicPlaybackEngine(profile) {
   // ── loading ───────────────────────────────────────────────
   // A cached signed URL is reused, so reopening the same song costs no request
   // and does not reload the media element — it just starts it again.
-  async function loadUploadSource(t, gen, { forceFresh = false } = {}) {
+  async function loadUploadSource(t, gen, { forceFresh = false, resume = false } = {}) {
     const audio = audioRef.current;
     if (!audio) return;
 
     const cached = uploadRef.current;
-    let url = !forceFresh && cached.uri === t.audioFileUri ? cached.url : null;
+    // An element that already failed on a file can never be handed the same
+    // link again — it would fail the same way. Such a link counts as unusable,
+    // which is what stops "plays once, then errors until the page is reloaded".
+    const broken = !!audio.error;
+    let url = !forceFresh && !broken && cached.uri === t.audioFileUri ? cached.url : null;
 
-    if (url && loadedUriRef.current === t.audioFileUri) {
+    if (url && !broken && loadedUriRef.current === t.audioFileUri) {
       audio.muted = mutedRef.current;
       const s0 = musicPlayer.getState();
       // A fresh selection starts at its chosen start time; a resume keeps its position.
@@ -290,7 +294,7 @@ export function useMusicPlaybackEngine(profile) {
     if (!url) {
       musicPlayer.setStatus('loading');
       try {
-        if (forceFresh) invalidateSignedUrl(t.audioFileUri);
+        if (forceFresh || broken) invalidateSignedUrl(t.audioFileUri);
         url = await getSignedUrl(t.audioFileUri);
       } catch (e) {
         if (gen !== generationRef.current) return; // a newer track is loading
@@ -306,6 +310,9 @@ export function useMusicPlaybackEngine(profile) {
     audio.src = url;
     loadedUriRef.current = t.audioFileUri;
     audio.muted = mutedRef.current;
+    // A reload that only exists to replace a lapsed link carries on playing —
+    // the student never asked for a pause.
+    if (resume && !musicPlayer.getState().isPlaying) musicPlayer.setPlaying(true);
     applyUploadIntent(audio);
     applyPendingSeek();
     armWatchdog(gen, 'upload');
@@ -384,6 +391,10 @@ export function useMusicPlaybackEngine(profile) {
         break;
       case YOUTUBE.PAUSED:
         if (musicPlayer.getState().status === 'error') return;
+        // While the next video is still starting, a pause belongs to the one we
+        // just replaced. Acting on it cancels the play the student asked for and
+        // leaves the bar stuck, so it is ignored until the new video reports.
+        if (musicPlayer.getState().isPlaying && musicPlayer.getState().status === 'loading') return;
         clearWatchdog();
         clearPoll();
         musicPlayer.setStatus('paused');
@@ -425,14 +436,18 @@ export function useMusicPlaybackEngine(profile) {
     if (!t || t.sourceType !== 'upload' || loadedUriRef.current !== t.audioFileUri) return;
     const code = audio?.error?.code;
 
-    // A signed URL can expire while the bar stays open: refresh it once, then
-    // retry. Bounded per track — never a retry loop.
-    if (refreshRef.current < 1) {
+    // A signed URL can lapse while the bar stays open: re-sign it and retry. The
+    // budget is refilled by every real play, so it is bounded per failure and
+    // can never turn into a retry loop.
+    if (refreshRef.current < 2) {
       refreshRef.current += 1;
       clearWatchdog();
       const gen = ++generationRef.current;
       if (uploadRef.current.url) uploadRef.current = { ...uploadRef.current, url: null };
-      loadUploadSource(t, gen, { forceFresh: true });
+      // A lapsed link must not cost the student their song: re-sign it and keep
+      // playing. A pause they asked for stays a pause.
+      const resume = s.isPlaying || s.status === 'playing' || s.status === 'loading';
+      loadUploadSource(t, gen, { forceFresh: true, resume });
       return;
     }
 
@@ -603,7 +618,12 @@ export function useMusicPlaybackEngine(profile) {
   // Everything the two media elements need, so the bar only has to place them.
   const audioProps = {
     ref: audioRef,
-    onPlaying: () => { if (uploadIsCurrent()) { clearWatchdog(); musicPlayer.setStatus('playing'); } },
+    onPlaying: () => {
+      if (!uploadIsCurrent()) return;
+      clearWatchdog();
+      refreshRef.current = 0; // a later lapsed link can heal again
+      musicPlayer.setStatus('playing');
+    },
     onWaiting: () => {
       if (uploadIsCurrent() && musicPlayer.getState().status !== 'error') musicPlayer.setStatus('loading');
     },

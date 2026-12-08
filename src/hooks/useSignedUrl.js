@@ -7,22 +7,37 @@ import { base44 } from '@/api/base44Client';
  * One module-level cache (and one in-flight map) means a file is signed once
  * even when a cover is shown in a grid, in the player bar and in a Home widget
  * at the same time, and the music player reuses the same cached URL for audio.
- * `invalidateSignedUrl` lets the player drop an expired URL and ask for a fresh
- * one — deliberately a single bounded retry, never a loop.
+ *
+ * A signed URL expires, so the cache remembers WHEN it expires and signs the
+ * file again before that happens. Handing out a dead URL is what made a song
+ * play once and then fail until the page was reloaded: the player kept reusing
+ * a link that had already lapsed.
+ *
+ * `invalidateSignedUrl` lets the player drop a URL it could not use and ask for
+ * a fresh one — deliberately a bounded retry, never a loop.
  */
-const cache = new Map(); // file uri -> signed url
+const TTL_SECONDS = 3600; // the longest lifetime the platform signs for
+const STALE_MS = 120_000; // re-sign this long before it actually expires
+
+const cache = new Map(); // file uri -> { url, expiresAt }
 const inflight = new Map(); // file uri -> Promise<string>
+
+const isFresh = (entry) => !!entry && entry.expiresAt - STALE_MS > Date.now();
 
 export function getSignedUrl(fileUri) {
   if (!fileUri) return Promise.reject(new Error('No file uri'));
-  if (cache.has(fileUri)) return Promise.resolve(cache.get(fileUri));
+  const cached = cache.get(fileUri);
+  if (isFresh(cached)) return Promise.resolve(cached.url);
   const existing = inflight.get(fileUri);
   if (existing) return existing;
 
-  const request = base44.integrations.Core.CreateFileSignedUrl({ file_uri: fileUri })
+  const request = base44.integrations.Core.CreateFileSignedUrl({
+    file_uri: fileUri,
+    expires_in: TTL_SECONDS,
+  })
     .then(({ signed_url }) => {
       inflight.delete(fileUri);
-      cache.set(fileUri, signed_url);
+      cache.set(fileUri, { url: signed_url, expiresAt: Date.now() + TTL_SECONDS * 1000 });
       return signed_url;
     })
     .catch((err) => {
@@ -42,11 +57,15 @@ export function invalidateSignedUrl(fileUri) {
 }
 
 export function useSignedUrl(uri) {
-  const [url, setUrl] = useState(() => (uri ? cache.get(uri) ?? null : null));
+  const [url, setUrl] = useState(() => {
+    const cached = uri ? cache.get(uri) : null;
+    return isFresh(cached) ? cached.url : null;
+  });
 
   useEffect(() => {
     if (!uri) { setUrl(null); return; }
-    if (cache.has(uri)) { setUrl(cache.get(uri)); return; }
+    const cached = cache.get(uri);
+    if (isFresh(cached)) { setUrl(cached.url); return; }
     let cancelled = false;
     getSignedUrl(uri)
       .then((signed) => { if (!cancelled) setUrl(signed); })
