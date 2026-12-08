@@ -318,23 +318,51 @@ export function useMusicPlaybackEngine(profile) {
     armWatchdog(gen, 'upload');
   }
 
+  // The YouTube API replaces whatever element it is handed with its own iframe,
+  // so it is given a fresh inner div and never the element React owns. Rebuilding
+  // the player then always works, instead of dropping a new one inside a node
+  // that was detached the first time round.
+  function createPlayerHost() {
+    const wrap = hostRef.current;
+    if (!wrap) return null;
+    wrap.innerHTML = '';
+    const inner = document.createElement('div');
+    wrap.appendChild(inner);
+    return inner;
+  }
+
+  // A player whose frame has left the page can never play again, and asking it
+  // to load a song would fail silently for the rest of the session.
+  function playerIsAttached(player) {
+    try {
+      const frame = typeof player.getIframe === 'function' ? player.getIframe() : null;
+      return !!frame && frame.isConnected;
+    } catch (e) {
+      return false;
+    }
+  }
+
   function loadYouTube(t, ytId, gen) {
     if (!ytReady || !hostRef.current) return; // the effect re-runs when readiness flips
     musicPlayer.setStatus('loading');
     mediaKindRef.current = 'youtube';
-    ytRef.current = { trackId: t.id, loadedAt: Date.now(), startApplied: false };
+    ytRef.current = { trackId: t.id, loadedAt: Date.now(), startApplied: false, errorRetries: 0 };
 
     let player = ytPlayerRef.current;
-    if (player && typeof player.loadVideoById === 'function') {
+    if (player && typeof player.loadVideoById === 'function' && playerIsAttached(player)) {
       try {
         player.loadVideoById(ytId);
       } catch (e) {
         player = null;
       }
+    } else {
+      player = null; // gone from the page — build a fresh one below
     }
     if (!player) {
+      const host = createPlayerHost();
+      if (!host) return;
       try {
-        player = new window.YT.Player(hostRef.current, {
+        player = new window.YT.Player(host, {
           videoId: ytId,
           playerVars: { autoplay: 0, controls: 0, modestbranding: 1, playsinline: 1 },
           events: {
@@ -385,6 +413,7 @@ export function useMusicPlaybackEngine(profile) {
           }
         }
         clearWatchdog();
+        ytRef.current.errorRetries = 0; // a later cut-off can heal again
         musicPlayer.setStatus('playing');
         startYtPoll();
         logRealPlay(t);
@@ -423,7 +452,42 @@ export function useMusicPlaybackEngine(profile) {
     if (!youTubeIsCurrent()) return;
     clearWatchdog();
     clearPoll();
-    const message = code === 101 || code === 150
+    const t = musicPlayer.getState().track;
+    const definitive = code === 101 || code === 150;
+
+    // Starting a song cuts off the video before it, and the player reports that
+    // cut-off as an error of its own — which is why a song that plays perfectly
+    // well on its own can still be blamed here. Reload it once before saying
+    // anything: only a video that fails twice is really unavailable.
+    if (!definitive && t && !ytRef.current.errorRetries) {
+      const ytId = parseYouTubeId(t.youtubeUrl);
+      const player = ytPlayerRef.current;
+      if (ytId) {
+        ytRef.current = { trackId: t.id, loadedAt: Date.now(), startApplied: false, errorRetries: 1 };
+        if (player && playerIsAttached(player)) {
+          musicPlayer.setStatus('loading');
+          // Let the interrupted load settle before asking for the song again,
+          // otherwise the retry lands on the same busy player and fails too.
+          window.setTimeout(() => {
+            if (!youTubeIsCurrent()) return;
+            try {
+              player.loadVideoById(ytId);
+              applyYouTubeIntent(player);
+              armWatchdog(generationRef.current, 'youtube');
+            } catch (e) { /* nothing else to try */ }
+          }, 600);
+          return;
+        }
+        // The frame itself is gone, so the song gets a player of its own. The
+        // retry budget is kept: one rebuild per load, never a loop.
+        ytPlayerRef.current = null;
+        loadYouTube(t, ytId, generationRef.current);
+        ytRef.current.errorRetries = 1;
+        return;
+      }
+    }
+
+    const message = definitive
       ? "This video can't be embedded. Ask an admin to add it as an uploaded file."
       : "This video isn't available. Try another song.";
     musicPlayer.setStatus('error', { kind: 'unavailable', message });
