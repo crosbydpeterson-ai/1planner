@@ -128,11 +128,14 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
 
       {/* Media elements stay mounted independently of the visible bar, and stay
           rendered rather than display:none — headset browsers refuse to start
-          media that lives inside a hidden element. */}
+          media that lives inside a hidden element. The video host keeps a real
+          size and is moved off-screen instead: a collapsed or transparent
+          player is one mobile browsers refuse to start, which shows up as an
+          unavailable video. */}
       <audio {...engine.media.audioProps} className="sr-only" />
       <div
         {...engine.media.hostProps}
-        className="fixed bottom-0 left-0 w-px h-px overflow-hidden opacity-0 pointer-events-none"
+        className="fixed bottom-0 -left-[9999px] w-64 h-36 overflow-hidden pointer-events-none"
         aria-hidden="true"
       />
     </>

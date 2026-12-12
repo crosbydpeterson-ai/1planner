@@ -32,6 +32,21 @@ const YOUTUBE_SETTLE_MS = 1200; // ignore the previous video's pause/ended
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 const YOUTUBE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
 
+// What each YouTube player error code actually means, so a failure names its
+// real cause instead of one vague "not available".
+const YOUTUBE_ERRORS = {
+  2: 'its video link is not valid',
+  5: 'the video player stopped before the song started',
+  100: 'the video was removed or made private',
+  101: 'the video owner does not allow it to play on other sites',
+  150: 'the video owner does not allow it to play on other sites',
+  153: 'YouTube refused the request from this page',
+};
+
+function describeYouTubeError(code) {
+  return YOUTUBE_ERRORS[code] || 'YouTube could not play this video';
+}
+
 export function useMusicPlaybackEngine(profile) {
   const state = useMusicPlayer();
   const { track, isPlaying, pendingSeek, status, error, retryToken } = state;
@@ -331,6 +346,16 @@ export function useMusicPlaybackEngine(profile) {
     return inner;
   }
 
+  // A wedged player never heals: the only cure is a brand-new one. Destroying
+  // also removes the iframe the API put in our wrapper, so the next build starts
+  // from an empty node.
+  function destroyPlayer() {
+    const player = ytPlayerRef.current;
+    ytPlayerRef.current = null;
+    try { player?.destroy?.(); } catch (e) { /* already gone */ }
+    if (hostRef.current) hostRef.current.innerHTML = '';
+  }
+
   // A player whose frame has left the page can never play again, and asking it
   // to load a song would fail silently for the rest of the session.
   function playerIsAttached(player) {
@@ -342,11 +367,13 @@ export function useMusicPlaybackEngine(profile) {
     }
   }
 
-  function loadYouTube(t, ytId, gen) {
+  function loadYouTube(t, ytId, gen, { forceRebuild = false } = {}) {
     if (!ytReady || !hostRef.current) return; // the effect re-runs when readiness flips
     musicPlayer.setStatus('loading');
     mediaKindRef.current = 'youtube';
     ytRef.current = { trackId: t.id, loadedAt: Date.now(), startApplied: false, errorRetries: 0 };
+
+    if (forceRebuild) destroyPlayer();
 
     let player = ytPlayerRef.current;
     if (player && typeof player.loadVideoById === 'function' && playerIsAttached(player)) {
@@ -364,7 +391,18 @@ export function useMusicPlaybackEngine(profile) {
       try {
         player = new window.YT.Player(host, {
           videoId: ytId,
-          playerVars: { autoplay: 0, controls: 0, modestbranding: 1, playsinline: 1 },
+          // origin + enablejsapi are what let the player be controlled from this
+          // page at all; without a matching origin YouTube refuses to start and
+          // reports it as an unavailable video.
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+            enablejsapi: 1,
+            origin: window.location.origin,
+          },
           events: {
             onReady: (e) => {
               if (!youTubeIsCurrent()) return;
@@ -452,45 +490,52 @@ export function useMusicPlaybackEngine(profile) {
     if (!youTubeIsCurrent()) return;
     clearWatchdog();
     clearPoll();
+
     const t = musicPlayer.getState().track;
-    const definitive = code === 101 || code === 150;
+    const ytId = parseYouTubeId(t?.youtubeUrl);
+    const attempts = ytRef.current.errorRetries || 0;
+    const reason = describeYouTubeError(code);
+
+    // Everything needed to diagnose a failure in one place: which video, which
+    // error code, and what state the player was in when it reported it.
+    console.error('[music] YouTube playback error', {
+      code,
+      reason,
+      videoId: ytId,
+      trackId: t?.id,
+      trackTitle: t?.title,
+      youtubeUrl: t?.youtubeUrl,
+      retries: attempts,
+      playerAttached: playerIsAttached(ytPlayerRef.current),
+      apiReady: ytReady,
+      isPlaying: musicPlayer.getState().isPlaying,
+      status: musicPlayer.getState().status,
+    });
 
     // Starting a song cuts off the video before it, and the player reports that
     // cut-off as an error of its own — which is why a song that plays perfectly
-    // well on its own can still be blamed here. Reload it once before saying
-    // anything: only a video that fails twice is really unavailable.
-    if (!definitive && t && !ytRef.current.errorRetries) {
-      const ytId = parseYouTubeId(t.youtubeUrl);
-      const player = ytPlayerRef.current;
-      if (ytId) {
-        ytRef.current = { trackId: t.id, loadedAt: Date.now(), startApplied: false, errorRetries: 1 };
-        if (player && playerIsAttached(player)) {
-          musicPlayer.setStatus('loading');
-          // Let the interrupted load settle before asking for the song again,
-          // otherwise the retry lands on the same busy player and fails too.
-          window.setTimeout(() => {
-            if (!youTubeIsCurrent()) return;
-            try {
-              player.loadVideoById(ytId);
-              applyYouTubeIntent(player);
-              armWatchdog(generationRef.current, 'youtube');
-            } catch (e) { /* nothing else to try */ }
-          }, 600);
-          return;
-        }
-        // The frame itself is gone, so the song gets a player of its own. The
-        // retry budget is kept: one rebuild per load, never a loop.
-        ytPlayerRef.current = null;
-        loadYouTube(t, ytId, generationRef.current);
-        ytRef.current.errorRetries = 1;
-        return;
-      }
+    // well on its own can still be blamed here. So recover first, with a brand
+    // new player (a wedged iframe never heals), and only blame a video that
+    // fails twice. The budget is per load, so this can never become a loop.
+    if (ytId && attempts < 2) {
+      const next = attempts + 1;
+      musicPlayer.setStatus('loading');
+      // Let the interrupted load settle before asking again, otherwise the retry
+      // lands on the same busy player and fails too.
+      window.setTimeout(() => {
+        if (!youTubeIsCurrent()) return;
+        const current = musicPlayer.getState().track;
+        if (!current || current.id !== t.id) return;
+        loadYouTube(current, ytId, generationRef.current, { forceRebuild: true });
+        ytRef.current.errorRetries = next;
+      }, 600);
+      return;
     }
 
-    const message = definitive
-      ? "This video can't be embedded. Ask an admin to add it as an uploaded file."
-      : "This video isn't available. Try another song.";
-    musicPlayer.setStatus('error', { kind: 'unavailable', message });
+    musicPlayer.setStatus('error', {
+      kind: 'unavailable',
+      message: `This song won't play: ${reason} (YouTube error ${code}${ytId ? `, video ${ytId}` : ''}). Tap Play to try again, or ask an admin to upload the song as a file.`,
+    });
   }
 
   function handleAudioError() {
@@ -515,11 +560,25 @@ export function useMusicPlaybackEngine(profile) {
       return;
     }
 
+    // The numeric code says exactly what went wrong, so a report can be acted on.
+    const reasons = {
+      1: 'playback was stopped',
+      2: 'the network dropped',
+      3: 'the audio file is damaged',
+      4: 'the audio file is missing, or this browser cannot play its format',
+    };
+    const reason = reasons[code] || 'the audio could not be loaded';
+    console.error('[music] Audio playback error', {
+      code,
+      reason,
+      trackId: t.id,
+      trackTitle: t.title,
+      networkState: audio?.networkState,
+      readyState: audio?.readyState,
+    });
     musicPlayer.setStatus('error', {
       kind: 'unavailable',
-      message: code === 4
-        ? "This audio file isn't available anymore. Ask an admin to re-upload it."
-        : "This song couldn't be played. Tap Play to try again.",
+      message: `This song won't play: ${reason} (audio error ${code ?? 'unknown'}). Ask an admin to re-upload it, or tap Play to try again.`,
     });
   }
 
@@ -574,7 +633,10 @@ export function useMusicPlaybackEngine(profile) {
     pauseAudio(); // never let uploaded audio and YouTube play together
     if (!ytId) {
       mediaKindRef.current = null;
-      musicPlayer.setStatus('error', { kind: 'unavailable', message: "This track's video link can't be played. Try another song." });
+      musicPlayer.setStatus('error', {
+        kind: 'unavailable',
+        message: `This song's video link can't be read${t.youtubeUrl ? ` (${t.youtubeUrl})` : ' — it is empty'}. Ask an admin to fix the link.`,
+      });
       return;
     }
     if (!ytReady) {
@@ -588,7 +650,8 @@ export function useMusicPlaybackEngine(profile) {
       }
       return; // readiness flips → this effect runs again
     }
-    loadYouTube(t, ytId, gen);
+    // A Play tap from an error rebuilds the player: whatever wedged it is gone.
+    loadYouTube(t, ytId, gen, { forceRebuild: retrying });
   }, [track?.id, track?.sourceType, track?.audioFileUri, track?.youtubeUrl, ytReady, ytFailed, retryToken]);
 
   // React to play / pause intent.
