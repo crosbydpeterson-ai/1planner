@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, Youtube, Music2 } from 'lucide-react';
+import { Lock, Music2 } from 'lucide-react';
 import { musicPlayer } from '@/lib/musicPlayerStore';
 import { useMusicPlayer } from '@/hooks/useMusicPlayer';
 import { useSignedUrl } from '@/hooks/useSignedUrl';
@@ -34,13 +34,6 @@ export default function MusicTrackCard({ track }) {
           className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors touch-manipulation"
           aria-label={isCurrent && isPlaying ? 'Pause' : 'Play'}
         />
-        <div className="absolute top-2 right-2 flex gap-1">
-          {track.sourceType === 'youtube' && (
-            <span className="bg-red-500/90 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded flex items-center gap-1">
-              <Youtube className="w-3 h-3" />YT
-            </span>
-          )}
-        </div>
       </div>
       <div className="p-3">
         <h3 className="font-semibold text-slate-800 text-sm truncate">{track.title}</h3>

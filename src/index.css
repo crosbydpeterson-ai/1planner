@@ -226,3 +226,56 @@
   animation: card-holo-shift 8s ease-in-out infinite;
   will-change: background-position;
 }
+
+/* Music seek bar: an indigo fill on a frosted track, so the bar matches the
+   glass player instead of borrowing the browser's own accent colour. */
+.music-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+.music-seek::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #4f46e5 0%,
+    #4f46e5 var(--seek, 0%),
+    rgba(255, 255, 255, 0.65) var(--seek, 0%),
+    rgba(255, 255, 255, 0.65) 100%
+  );
+}
+
+.music-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #4f46e5;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+}
+
+.music-seek::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #4f46e5 0%,
+    #4f46e5 var(--seek, 0%),
+    rgba(255, 255, 255, 0.65) var(--seek, 0%),
+    rgba(255, 255, 255, 0.65) 100%
+  );
+}
+
+.music-seek::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #4f46e5;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+}

@@ -39,8 +39,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-slate-800 truncate">{track.title}</p>
                 <p className="text-[11px] text-slate-500 truncate">
-                  {track.sourceType === 'youtube' ? 'YouTube' : 'Uploaded'}
-                  {isLoading ? ' · loading…' : ''}
+                  {isLoading ? 'Loading…' : 'Now playing'}
                 </p>
               </div>
               <button
@@ -106,13 +105,14 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
                   onMouseUp={(e) => engine.commitSeek(parseFloat(e.target.value))}
                   onTouchEnd={(e) => engine.commitSeek(parseFloat(e.target.value))}
                   onKeyUp={(e) => engine.commitSeek(parseFloat(e.target.value))}
-                  className="flex-1 h-2.5 accent-indigo-600 cursor-pointer touch-manipulation"
+                  className="music-seek flex-1 h-2.5 cursor-pointer touch-manipulation"
+                  style={{ '--seek': `${dur ? Math.min(100, Math.max(0, (cur / dur) * 100)) : 0}%` }}
                   aria-label="Seek"
                 />
                 <span className="text-[10px] text-slate-500 tabular-nums w-8">{formatTime(dur)}</span>
               </div>
               {hasError ? (
-                <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-amber-600">
+                <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-rose-600">
                   <AlertCircle className="w-3.5 h-3.5 mt-px shrink-0" aria-hidden="true" />
                   <span>{error.message}</span>
                 </p>
