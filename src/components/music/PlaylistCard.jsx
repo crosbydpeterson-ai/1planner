@@ -11,9 +11,9 @@ export default function PlaylistCard({ playlist, trackCount, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="text-left bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+      className="text-left rounded-2xl border border-white/30 bg-white/40 overflow-hidden shadow-md backdrop-blur-xl hover:shadow-lg transition-shadow"
     >
-      <div className="relative aspect-square bg-slate-100">
+      <div className="relative aspect-square bg-white/40">
         {coverSrc ? (
           <img src={coverSrc} alt={playlist.name} className="w-full h-full object-cover" />
         ) : (
@@ -37,7 +37,7 @@ export default function PlaylistCard({ playlist, trackCount, onClick }) {
       <div className="p-3">
         <h3 className="font-semibold text-slate-800 text-sm truncate">{playlist.name}</h3>
         {playlist.description ? (
-          <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">{playlist.description}</p>
+          <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{playlist.description}</p>
         ) : null}
       </div>
     </button>

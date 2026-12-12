@@ -18,8 +18,8 @@ export default function MusicTrackCard({ track }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-      <div className="relative aspect-square bg-slate-100">
+    <div className="rounded-2xl border border-white/30 bg-white/40 overflow-hidden shadow-md backdrop-blur-xl hover:shadow-lg transition-shadow">
+      <div className="relative aspect-square bg-white/40">
         {coverSrc ? (
           <img src={coverSrc} alt={track.title} className="w-full h-full object-cover" />
         ) : (
@@ -44,7 +44,7 @@ export default function MusicTrackCard({ track }) {
       </div>
       <div className="p-3">
         <h3 className="font-semibold text-slate-800 text-sm truncate">{track.title}</h3>
-        {track.description && <p className="text-xs text-slate-400 line-clamp-2 mt-0.5">{track.description}</p>}
+        {track.description && <p className="text-xs text-slate-500 line-clamp-2 mt-0.5">{track.description}</p>}
         {track.assignedProfileIds?.length > 0 && (
           <p className="text-[10px] text-amber-500 mt-1 flex items-center gap-1"><Lock className="w-3 h-3" />Assigned</p>
         )}

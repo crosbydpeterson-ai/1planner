@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Music2, Loader2, Plus, ListMusic } from 'lucide-react';
+import { Music2, Plus, ListMusic } from 'lucide-react';
 import MusicTrackCard from '@/components/music/MusicTrackCard';
 import PlaylistCard from '@/components/music/PlaylistCard';
 import PlaylistDialog from '@/components/music/PlaylistDialog';
@@ -14,6 +14,9 @@ import { isPlayableTrack, isPlaylistVisibleForUser, getPlaylistTracks, getUnlock
 import { loadMusicCatalogs } from '@/lib/musicData';
 import { checkFeatureLock } from '@/lib/featureLocks';
 import { getAppSettings } from '@/lib/dataCache';
+import { Button } from '@/components/ui/button';
+import MusicHeader from '@/components/music/MusicHeader';
+import MusicSection from '@/components/music/MusicSection';
 
 export default function Music() {
   const [profile, setProfile] = useState(null);
@@ -72,23 +75,25 @@ export default function Music() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
-      </div>);
-
+      <div className="relative min-h-screen w-full px-4 pb-36 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" />
+      </div>
+    );
   }
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center">
-        <Music2 className="w-12 h-12 mx-auto mb-3 text-slate-300" />
-        <p className="text-slate-500 mb-4">Couldn't load music. This is usually a temporary connection issue.</p>
-        <button
-          onClick={loadAll}
-          className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm"
-        >
-          Try again
-        </button>
+      <div className="relative min-h-screen w-full px-4 pb-36">
+        <div className="mx-auto max-w-lg pt-20">
+          <div className="rounded-2xl border border-white/20 bg-white/20 p-10 text-center shadow-lg backdrop-blur-xl">
+            <Music2 className="w-12 h-12 mx-auto mb-3 text-rose-400" />
+            <h3 className="text-xl font-bold text-slate-800 mb-1">Couldn't load music</h3>
+            <p className="text-sm text-slate-500 mb-5">Check your connection and try again.</p>
+            <Button onClick={loadAll} className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">
+              Try again
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -102,8 +107,6 @@ export default function Music() {
         message={lockCheck.message || 'This feature has been locked by an admin.'}
         lockPageConfig={lockPageConfig}
         featureKey="music" />);
-
-
   }
 
   const unlockedTrackIds = getUnlockedTrackIds(profile, playlists);
@@ -117,84 +120,64 @@ export default function Music() {
     : [];
 
   return (
-    <div className="min-h-screen pt-20 pb-28 px-4 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg">
-          <Music2 className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-800">Study Music</h1>
-          <p className="text-sm text-slate-400">Focus tracks curated by your Admin</p>
-        </div>
-      </div>
+    <div className="relative min-h-screen w-full px-4 lg:px-8 pb-36">
+      <div className="mx-auto max-w-5xl space-y-5">
+        <MusicHeader onRequestSong={() => setShowRequest(true)} />
 
-      <div className="flex justify-end mb-4">
-        <button
-          onClick={() => setShowRequest(true)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm"
+        {/* My Playlists — built only from songs in this student's own collection */}
+        <MusicSection
+          icon={ListMusic}
+          title="My Playlists"
+          action={
+            <Button onClick={() => setShowNewPlaylist(true)} className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white">
+              <Plus className="w-4 h-4 mr-2" /> New Playlist
+            </Button>
+          }
         >
-          <Plus className="w-4 h-4" /> Request a song
-        </button>
-      </div>
+          {myPlaylists.length === 0 ? (
+            <p className="text-sm text-slate-500">Make a playlist from your songs, then share it with the community.</p>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {myPlaylists.map((pl) => (
+                <PlaylistCard
+                  key={pl.id}
+                  playlist={pl}
+                  trackCount={getPlaylistTracks(pl, tracks).filter((t) => isPlayableTrack(t, profile, unlockedTrackIds)).length}
+                  onClick={() => setOpenPlaylist(pl)}
+                />
+              ))}
+            </div>
+          )}
+        </MusicSection>
 
-      {/* My Playlists — built only from songs in this student's own collection */}
-      <div className="mb-8">
-        <div className="flex items-center gap-2 mb-3">
-          <ListMusic className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-lg font-bold text-slate-800">My Playlists</h2>
-          <button
-            onClick={() => setShowNewPlaylist(true)}
-            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> New Playlist
-          </button>
-        </div>
-        {myPlaylists.length === 0 ? (
-          <p className="text-sm text-slate-400">Make a playlist from your songs, then share it with the community.</p>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {myPlaylists.map((pl) => (
-              <PlaylistCard
-                key={pl.id}
-                playlist={pl}
-                trackCount={getPlaylistTracks(pl, tracks).filter((t) => isPlayableTrack(t, profile, unlockedTrackIds)).length}
-                onClick={() => setOpenPlaylist(pl)}
-              />
-            ))}
-          </div>
+        {visiblePlaylists.length > 0 && (
+          <MusicSection icon={ListMusic} title="Playlists">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {visiblePlaylists.map((pl) => (
+                <PlaylistCard
+                  key={pl.id}
+                  playlist={pl}
+                  trackCount={getPlaylistTracks(pl, tracks).filter((t) => isPlayableTrack(t, profile, unlockedTrackIds)).length}
+                  onClick={() => setOpenPlaylist(pl)}
+                />
+              ))}
+            </div>
+          </MusicSection>
         )}
+
+        <MusicSection icon={Music2} title="All Songs">
+          {visible.length === 0 ? (
+            <div className="text-center py-16 text-slate-500">
+              <Music2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
+              <p>No music available yet. Check back soon!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {visible.map((t) => <MusicTrackCard key={t.id} track={t} />)}
+            </div>
+          )}
+        </MusicSection>
       </div>
-
-      {visiblePlaylists.length > 0 && (
-        <div className="mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <ListMusic className="w-5 h-5 text-indigo-500" />
-            <h2 className="text-lg font-bold text-slate-800">Playlists</h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {visiblePlaylists.map((pl) => (
-              <PlaylistCard
-                key={pl.id}
-                playlist={pl}
-                trackCount={getPlaylistTracks(pl, tracks).filter((t) => isPlayableTrack(t, profile, unlockedTrackIds)).length}
-                onClick={() => setOpenPlaylist(pl)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      <h2 className="text-lg font-bold text-slate-800 mb-3">All Songs</h2>
-      {visible.length === 0 ?
-      <div className="text-center py-20 text-slate-400">
-          <Music2 className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p>No music available yet. Check back soon!</p>
-        </div> :
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-          {visible.map((t) => <MusicTrackCard key={t.id} track={t} />)}
-        </div>
-      }
 
       <PlaylistDialog
         playlist={openPlaylist}

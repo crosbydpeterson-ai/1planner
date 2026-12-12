@@ -29,7 +29,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
     <>
       {showBar ? (
         <div className="fixed bottom-16 left-0 right-0 z-40 px-3 pb-1 safe-area-pb pointer-events-none">
-          <div className="max-w-md mx-auto bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-slate-200 pointer-events-auto touch-manipulation">
+          <div className="max-w-md mx-auto rounded-2xl border border-white/40 bg-white/70 backdrop-blur-xl shadow-xl pointer-events-auto touch-manipulation">
             <div className="flex items-center gap-3 p-2">
               {coverSrc ? (
                 <img src={coverSrc} alt="" className="w-10 h-10 rounded-lg object-cover flex-shrink-0" />
@@ -38,7 +38,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-slate-800 truncate">{track.title}</p>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-[11px] text-slate-500 truncate">
                   {track.sourceType === 'youtube' ? 'YouTube' : 'Uploaded'}
                   {isLoading ? ' · loading…' : ''}
                 </p>
@@ -60,7 +60,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
               </button>
               <button
                 onClick={engine.toggleRepeat}
-                className={`w-8 h-8 rounded-full flex items-center justify-center ${repeat ? 'text-indigo-600 bg-indigo-50' : 'text-slate-500 hover:bg-slate-100'}`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center ${repeat ? 'text-indigo-600 bg-indigo-500/15' : 'text-slate-500 hover:bg-white/60'}`}
                 aria-label={repeat ? 'Repeat on' : 'Repeat off'}
                 title={repeat ? 'Repeat on — this song or playlist keeps playing' : 'Repeat off'}
               >
@@ -69,7 +69,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
               {isAdmin && (
                 <button
                   onClick={() => setTrimOpen(true)}
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-white/60"
                   aria-label="Trim this song"
                   title="Trim this song — set where it starts and skip parts"
                 >
@@ -78,14 +78,14 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
               )}
               <button
                 onClick={() => engine.setMuted(m => !m)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:bg-white/60"
                 aria-label={muted ? 'Unmute' : 'Mute'}
               >
                 {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>
               <button
                 onClick={engine.stopEverything}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-slate-100"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:bg-white/60"
                 aria-label="Close"
               >
                 <X className="w-4 h-4" />
@@ -95,7 +95,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
             {/* Progress / seek bar */}
             <div className="px-3 pb-2 pt-1">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] text-slate-400 tabular-nums w-8 text-right">{formatTime(cur)}</span>
+                <span className="text-[10px] text-slate-500 tabular-nums w-8 text-right">{formatTime(cur)}</span>
                 <input
                   type="range"
                   min={0}
@@ -109,7 +109,7 @@ export default function MusicPlayerBar({ profile, hideUI = false }) {
                   className="flex-1 h-2.5 accent-indigo-600 cursor-pointer touch-manipulation"
                   aria-label="Seek"
                 />
-                <span className="text-[10px] text-slate-400 tabular-nums w-8">{formatTime(dur)}</span>
+                <span className="text-[10px] text-slate-500 tabular-nums w-8">{formatTime(dur)}</span>
               </div>
               {hasError ? (
                 <p className="mt-1.5 flex items-start gap-1.5 text-[11px] text-amber-600">
