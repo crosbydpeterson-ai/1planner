@@ -40,7 +40,7 @@ const YOUTUBE_ERRORS = {
   100: 'the video was removed or made private',
   101: 'the video owner does not allow it to play on other sites',
   150: 'the video owner does not allow it to play on other sites',
-  153: 'YouTube refused the request from this page',
+  153: 'YouTube could not verify this page address',
 };
 
 function describeYouTubeError(code) {
@@ -406,12 +406,13 @@ export function useMusicPlaybackEngine(profile) {
     if (!player) {
       const host = createPlayerHost();
       if (!host) return;
+      // Only a real http(s) address is handed over as the origin. Inside a
+      // sandboxed preview the page has an opaque one ("null"), and YouTube
+      // rejects a mismatched origin with error 153 instead of playing.
+      const pageOrigin = /^https?:/.test(window.location.origin) ? window.location.origin : null;
       try {
         player = new window.YT.Player(host, {
           videoId: ytId,
-          // origin + enablejsapi are what let the player be controlled from this
-          // page at all; without a matching origin YouTube refuses to start and
-          // reports it as an unavailable video.
           playerVars: {
             autoplay: 0,
             controls: 0,
@@ -419,7 +420,7 @@ export function useMusicPlaybackEngine(profile) {
             playsinline: 1,
             rel: 0,
             enablejsapi: 1,
-            origin: window.location.origin,
+            ...(pageOrigin ? { origin: pageOrigin } : {}),
           },
           events: {
             onReady: (e) => {
