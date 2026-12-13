@@ -140,9 +140,27 @@ export function useMusicPlaybackEngine(profile) {
       if (gen !== generationRef.current) return;
       const s = musicPlayer.getState();
       if (!s.isPlaying || s.status === 'playing' || s.status === 'error') return;
-      musicPlayer.setStatus('error', kind === 'youtube'
-        ? { kind: 'blocked', message: "Playback didn't start — your browser may have blocked it. Tap Play to try again." }
-        : { kind: 'media', message: 'This song is taking too long to start. Tap Play to try again.' });
+      if (kind === 'youtube') {
+        // Say what the player was really doing, so a start that never happens
+        // can be diagnosed instead of guessed at.
+        let playerState = null;
+        try { playerState = ytPlayerRef.current?.getPlayerState?.(); } catch (e) { /* player gone */ }
+        const retries = ytRef.current.errorRetries || 0;
+        console.error('[music] YouTube did not start', {
+          playerState,
+          retries,
+          playerAttached: playerIsAttached(ytPlayerRef.current),
+          apiReady: ytReady,
+          videoId: parseYouTubeId(s.track?.youtubeUrl),
+          trackId: s.track?.id,
+        });
+        musicPlayer.setStatus('error', {
+          kind: 'blocked',
+          message: `Playback didn't start: the video player never began (YouTube state ${playerState ?? 'none'}, retries ${retries}). Tap Play to start it.`,
+        });
+        return;
+      }
+      musicPlayer.setStatus('error', { kind: 'media', message: 'This song is taking too long to start. Tap Play to try again.' });
     }, kind === 'youtube' ? YOUTUBE_START_TIMEOUT : UPLOAD_START_TIMEOUT);
   }
 
@@ -650,8 +668,16 @@ export function useMusicPlaybackEngine(profile) {
       }
       return; // readiness flips → this effect runs again
     }
-    // A Play tap from an error rebuilds the player: whatever wedged it is gone.
-    loadYouTube(t, ytId, gen, { forceRebuild: retrying });
+    // A Play tap on a player that is still there only starts it again: a reload
+    // would throw away the tap the browser just granted playback for.
+    if (retrying && youTubeIsCurrent() && playerIsAttached(ytPlayerRef.current)) {
+      // A tap earns the song its full retry budget back.
+      ytRef.current = { ...ytRef.current, loadedAt: Date.now(), errorRetries: 0 };
+      applyYouTubeIntent(ytPlayerRef.current);
+      armWatchdog(gen, 'youtube');
+      return;
+    }
+    loadYouTube(t, ytId, gen);
   }, [track?.id, track?.sourceType, track?.audioFileUri, track?.youtubeUrl, ytReady, ytFailed, retryToken]);
 
   // React to play / pause intent.
@@ -720,11 +746,36 @@ export function useMusicPlaybackEngine(profile) {
   }, []);
 
   // ── controls ──────────────────────────────────────────────
+  // A phone or tablet only starts a video inside a real tap. The play intent
+  // reaches the player through a state update, which is no longer part of that
+  // tap — which is why the browser reports it as blocked. So the tap starts the
+  // media here too, synchronously, inside the handler.
+  function startFromGesture() {
+    const t = musicPlayer.getState().track;
+    if (!t) return;
+    if (t.sourceType === 'upload') {
+      const audio = audioRef.current;
+      if (!audio || loadedUriRef.current !== t.audioFileUri) return;
+      const attempt = audio.play();
+      if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {});
+      return;
+    }
+    if (!youTubeIsCurrent()) return;
+    try { ytPlayerRef.current?.playVideo?.(); } catch (e) { /* player not ready yet */ }
+  }
+
   const toggle = () => {
     // From an error or a finished song, Play is the retry / replay affordance.
-    if (status === 'error' || status === 'ended') { musicPlayer.resume(); return; }
+    if (status === 'error' || status === 'ended') {
+      startFromGesture();
+      musicPlayer.resume();
+      return;
+    }
     if (isPlaying) musicPlayer.pause();
-    else musicPlayer.resume();
+    else {
+      startFromGesture();
+      musicPlayer.resume();
+    }
   };
 
   const beginSeek = (value) => {
