@@ -300,6 +300,7 @@ export function validateRaffle({
   prizeMode = 'limited',
   allowMultipleWins = false,
   participantCount = 0,
+  participantCountPending = false,
   fallbackReward = null,
   knownPetIds = null,
 } = {}) {
@@ -307,7 +308,11 @@ export function validateRaffle({
   const warnings = [];
   const slots = totalPrizeSlots(prizes);
 
-  if (participantCount === 0) errors.push('No eligible students match the current eligibility settings.');
+  // While the selected students are still being read, "nobody is eligible" is
+  // not yet known — reporting it would be wrong.
+  if (participantCount === 0 && !participantCountPending) {
+    errors.push('No eligible students match the current eligibility settings.');
+  }
 
   const filled = toList(prizes).filter((p) => p && p.rewardType);
   filled.forEach((prize, i) => {
@@ -317,7 +322,7 @@ export function validateRaffle({
 
   if (prizeMode === 'limited') {
     if (slots === 0) errors.push('Limited winners needs at least one prize.');
-    if (!allowMultipleWins && slots > participantCount) {
+    if (!allowMultipleWins && !participantCountPending && slots > participantCount) {
       errors.push(
         `You configured ${slots} prize${slots > 1 ? 's' : ''} but only ${participantCount} student${
           participantCount === 1 ? '' : 's'

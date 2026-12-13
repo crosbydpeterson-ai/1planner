@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { getTeacherName } from '@/lib/teachers';
-import { buildEntries, resolveEligibleProfiles } from '@/lib/raffleLogic';
+import useRaffleEligible from '@/hooks/useRaffleEligible';
 
 /**
  * Eligibility picker. Uses the same class fields the rest of the app uses:
@@ -31,10 +31,7 @@ export default function RaffleEligibilityFields({ eligibility, onChange, profile
     return [...builtins, ...custom];
   }, [subjects]);
 
-  const preview = useMemo(() => {
-    const { eligible } = resolveEligibleProfiles(profiles, eligibility);
-    return buildEntries(eligible);
-  }, [profiles, eligibility]);
+  const { eligible: preview } = useRaffleEligible(profiles, eligibility);
 
   const selectedIds = new Set(eligibility.profileIds || []);
   const searchResults = useMemo(() => {

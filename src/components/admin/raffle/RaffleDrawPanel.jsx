@@ -11,15 +11,14 @@ import {
   KIND,
   RAFFLE_STATUS,
   buildDrawPlan,
-  buildEntries,
   findInconsistencies,
   generateSeed,
   planProgress,
-  resolveEligibleProfiles,
   summarizePlan,
   totalPrizeSlots,
   validateRaffle,
 } from '@/lib/raffleLogic';
+import useRaffleEligible from '@/hooks/useRaffleEligible';
 import {
   getRedeemCode,
   loadRaffleState,
@@ -116,10 +115,7 @@ export default function RaffleDrawPanel({
       .catch((e) => console.error('Could not auto-pause the raffle', e));
   }, [raffle, results.length, issues.length, busy, reload]);
 
-  const eligible = useMemo(
-    () => buildEntries(resolveEligibleProfiles(profiles, raffle?.eligibility || {})),
-    [profiles, raffle?.eligibility]
-  );
+  const { eligible, resolving: eligiblePending } = useRaffleEligible(profiles, raffle?.eligibility || {});
 
   const knownPetIds = useMemo(
     () => [...PETS.map((p) => p.id), ...customPets.map((p) => `custom_${p.id}`)],
@@ -133,10 +129,11 @@ export default function RaffleDrawPanel({
         prizeMode: raffle?.prizeMode || 'limited',
         allowMultipleWins: !!raffle?.allowMultipleWins,
         participantCount: eligible.length,
+        participantCountPending: eligiblePending,
         fallbackReward: raffle?.fallbackReward || null,
         knownPetIds,
       }),
-    [raffle, eligible.length, knownPetIds]
+    [raffle, eligible.length, eligiblePending, knownPetIds]
   );
 
   const progress = useMemo(() => planProgress(raffle, results), [raffle, results]);

@@ -31,7 +31,19 @@ export async function listResults(raffleId) {
 }
 
 export async function listProfiles() {
-  return asArray(await base44.entities.UserProfile.list('-created_date'));
+  // An explicit limit keeps the whole roster in hand: eligibility must never
+  // depend on a page size, and the student picker searches this list.
+  return asArray(await base44.entities.UserProfile.list({ sort: '-created_date', limit: 1000 }));
+}
+
+/**
+ * Read specific profiles by id. Used to resolve a raffle's hand-picked
+ * students even when the bulk roster above is still loading or incomplete.
+ */
+export async function getProfilesByIds(ids) {
+  const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
+  if (list.length === 0) return [];
+  return asArray(await base44.entities.UserProfile.filter({ id: { $in: list } }));
 }
 
 export async function createRaffle(payload) {

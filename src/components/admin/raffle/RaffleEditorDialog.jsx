@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertTriangle, Copy, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { PETS } from '@/components/quest/PetCatalog';
-import { PRIZE_MODES, RAFFLE_STATUS, buildEntries, resolveEligibleProfiles, validateRaffle } from '@/lib/raffleLogic';
+import { PRIZE_MODES, RAFFLE_STATUS, validateRaffle } from '@/lib/raffleLogic';
+import useRaffleEligible from '@/hooks/useRaffleEligible';
 import { createRaffle, updateRaffle } from '@/lib/raffleData';
 import RafflePrizeEditor from '@/components/admin/raffle/RafflePrizeEditor';
 import RaffleEligibilityFields from '@/components/admin/raffle/RaffleEligibilityFields';
@@ -72,10 +73,7 @@ export default function RaffleEditorDialog({
     [customPets]
   );
 
-  const eligible = useMemo(
-    () => buildEntries(resolveEligibleProfiles(profiles, form.eligibility)),
-    [profiles, form.eligibility]
-  );
+  const { eligible, resolving: eligiblePending } = useRaffleEligible(profiles, form.eligibility);
 
   const { errors, warnings } = useMemo(
     () =>
@@ -84,10 +82,11 @@ export default function RaffleEditorDialog({
         prizeMode: form.prizeMode,
         allowMultipleWins: form.allowMultipleWins,
         participantCount: eligible.length,
+        participantCountPending: eligiblePending,
         fallbackReward: form.fallbackReward,
         knownPetIds,
       }),
-    [form, eligible.length, knownPetIds]
+    [form, eligible.length, eligiblePending, knownPetIds]
   );
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
