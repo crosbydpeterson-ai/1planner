@@ -536,7 +536,15 @@ export function useMusicPlaybackEngine(profile) {
     // well on its own can still be blamed here. So recover first, with a brand
     // new player (a wedged iframe never heals), and only blame a video that
     // fails twice. The budget is per load, so this can never become a loop.
-    if (ytId && attempts < 2) {
+    // A video YouTube refuses to embed at all — and any refusal that arrives
+    // from inside an embedded preview — will fail the same way every time, so
+    // retrying it only delays the explanation.
+    const refusal = code === 101 || code === 150 || code === 153;
+    const inFrame = (() => {
+      try { return window.top !== window.self; } catch (e) { return true; }
+    })();
+
+    if (ytId && attempts < 2 && !(refusal && inFrame)) {
       const next = attempts + 1;
       musicPlayer.setStatus('loading');
       // Let the interrupted load settle before asking again, otherwise the retry
@@ -553,7 +561,9 @@ export function useMusicPlaybackEngine(profile) {
 
     musicPlayer.setStatus('error', {
       kind: 'unavailable',
-      message: `This song won't play: ${reason} (YouTube error ${code}${ytId ? `, video ${ytId}` : ''}). Tap Play to try again, or ask an admin to upload the song as a file.`,
+      message: refusal && inFrame
+        ? `YouTube won't play inside this embedded preview (YouTube error ${code}). Open the app in its own browser tab and the song will play there.`
+        : `This song won't play: ${reason} (YouTube error ${code}${ytId ? `, video ${ytId}` : ''}). Tap Play to try again, or ask an admin to upload the song as a file.`,
     });
   }
 
