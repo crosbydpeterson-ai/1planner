@@ -52,7 +52,9 @@ export default function useRaffleEligible(profiles, eligibility) {
   }, [profiles, fetched]);
 
   const eligible = useMemo(
-    () => buildEntries(resolveEligibleProfiles(merged, eligibility || {})),
+    // resolveEligibleProfiles answers with the whole picture; the entry list is
+    // built from its `eligible` array (passing the object gave an empty list).
+    () => buildEntries(resolveEligibleProfiles(merged, eligibility || {}).eligible),
     [merged, eligibility]
   );
 
