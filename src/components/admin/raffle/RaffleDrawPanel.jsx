@@ -21,6 +21,7 @@ import {
 import useRaffleEligible from '@/hooks/useRaffleEligible';
 import {
   getRedeemCode,
+  listProfiles,
   loadRaffleState,
   lockRaffle,
   markRaffleStatus,
@@ -64,6 +65,8 @@ export default function RaffleDrawPanel({
   const [testOpen, setTestOpen] = useState(false);
   const [codes, setCodes] = useState({});
   const [pauseReason, setPauseReason] = useState('');
+  const [ownProfiles, setOwnProfiles] = useState([]);
+  const [rosterSettled, setRosterSettled] = useState(false);
   const aliveRef = useRef(true);
 
   const reload = useCallback(async () => {
@@ -100,6 +103,32 @@ export default function RaffleDrawPanel({
     };
   }, [raffleId]);
 
+  // The console reads the student list itself, with the same retrying loader the
+  // admin Users tab uses, so eligibility never depends on the tab having loaded
+  // it successfully. Whatever the tab passed in is merged in on top.
+  useEffect(() => {
+    let alive = true;
+    listProfiles()
+      .then((rows) => {
+        if (alive) setOwnProfiles(rows || []);
+      })
+      .catch((e) => console.error('Could not load student profiles in the raffle console', e))
+      .finally(() => {
+        if (alive) setRosterSettled(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const roster = useMemo(() => {
+    const byId = new Map();
+    [...(profiles || []), ...ownProfiles].forEach((p) => {
+      if (p?.id) byId.set(p.id, p);
+    });
+    return [...byId.values()];
+  }, [profiles, ownProfiles]);
+
   const issues = useMemo(() => (raffle ? findInconsistencies({ raffle, results }) : []), [raffle, results]);
 
   // A saved conflict stops everything until a human looks at it.
@@ -115,7 +144,10 @@ export default function RaffleDrawPanel({
       .catch((e) => console.error('Could not auto-pause the raffle', e));
   }, [raffle, results.length, issues.length, busy, reload]);
 
-  const { eligible, resolving: eligiblePending } = useRaffleEligible(profiles, raffle?.eligibility || {});
+  const { eligible, resolving: eligiblePending } = useRaffleEligible(roster, raffle?.eligibility || {});
+
+  // Nothing to resolve from at all: that is a failed read, not an empty raffle.
+  const rosterEmpty = rosterSettled && !eligiblePending && roster.length === 0 && eligible.length === 0;
 
   const knownPetIds = useMemo(
     () => [...PETS.map((p) => p.id), ...customPets.map((p) => `custom_${p.id}`)],
@@ -129,11 +161,12 @@ export default function RaffleDrawPanel({
         prizeMode: raffle?.prizeMode || 'limited',
         allowMultipleWins: !!raffle?.allowMultipleWins,
         participantCount: eligible.length,
-        participantCountPending: eligiblePending,
+        // With no student list in hand, "nobody is eligible" is not yet known.
+        participantCountPending: eligiblePending || rosterEmpty,
         fallbackReward: raffle?.fallbackReward || null,
         knownPetIds,
       }),
-    [raffle, eligible.length, eligiblePending, knownPetIds]
+    [raffle, eligible.length, eligiblePending, rosterEmpty, knownPetIds]
   );
 
   const progress = useMemo(() => planProgress(raffle, results), [raffle, results]);
@@ -419,6 +452,21 @@ export default function RaffleDrawPanel({
           tone={progress.counts.failed > 0 ? 'text-red-300' : 'text-white'}
         />
       </div>
+
+      {rosterEmpty && (
+        <div className="bg-red-950/60 border border-red-700 rounded-2xl p-4 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-red-300" />
+          <div>
+            <p className="text-sm font-semibold text-red-200">
+              Could not load student profiles ({roster.length} loaded)
+            </p>
+            <p className="text-xs text-red-200/80 mt-1">
+              The student list came back empty, so eligibility cannot be worked out. Go back and reopen the
+              console to try again.
+            </p>
+          </div>
+        </div>
+      )}
 
       {isDraft ? (
         <div className="bg-slate-800 rounded-2xl p-4 border border-slate-700 space-y-3">
