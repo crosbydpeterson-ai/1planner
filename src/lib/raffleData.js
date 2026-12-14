@@ -31,19 +31,52 @@ export async function listResults(raffleId) {
 }
 
 export async function listProfiles() {
-  // An explicit limit keeps the whole roster in hand: eligibility must never
-  // depend on a page size, and the student picker searches this list.
-  return asArray(await base44.entities.UserProfile.list({ sort: '-created_date', limit: 1000 }));
+  // Read the roster exactly the way the admin Users tab does — a positional
+  // sort, not an options object — because that is the call that reliably
+  // returns every profile. Retried once, like the Users tab, so a single
+  // failed read cannot leave eligibility with no students at all.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return asArray(await base44.entities.UserProfile.list('-created_date'));
+    } catch (e) {
+      if (attempt === 1) {
+        console.error('Could not load profiles for eligibility', e);
+        return [];
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  }
+  return [];
 }
 
 /**
  * Read specific profiles by id. Used to resolve a raffle's hand-picked
- * students even when the bulk roster above is still loading or incomplete.
+ * students even when the bulk roster is still loading or incomplete. Falls back
+ * to one read per id, so an unsupported or empty $in lookup can never leave a
+ * raffle's chosen students unresolved.
  */
 export async function getProfilesByIds(ids) {
   const list = (Array.isArray(ids) ? ids : []).filter(Boolean);
   if (list.length === 0) return [];
-  return asArray(await base44.entities.UserProfile.filter({ id: { $in: list } }));
+
+  try {
+    const rows = asArray(await base44.entities.UserProfile.filter({ id: { $in: list } }));
+    if (rows.length > 0) return rows;
+  } catch (e) {
+    console.warn('Profile $in lookup failed — reading each id directly', e);
+  }
+
+  const settled = await Promise.all(
+    list.map((id) =>
+      base44.entities.UserProfile.filter({ id })
+        .then((rows) => asArray(rows)[0] || null)
+        .catch((e) => {
+          console.error('Could not read profile', id, e);
+          return null;
+        })
+    )
+  );
+  return settled.filter(Boolean);
 }
 
 export async function createRaffle(payload) {
