@@ -9,17 +9,17 @@ const STYLE_KEY = 'admin_panel_style';
 
 const OPTIONS = [
   { id: 'classic', name: 'Current UI', blurb: 'Solid slate panels — the admin panel as it looks today.' },
-  { id: 'glass', name: 'Liquid Glass', blurb: 'Frosted, see-through panels over a soft aurora glow.' },
+  { id: 'glass', name: 'Liquid Glass', blurb: "The app's own frosted white panels, on the themed background." },
 ];
 
 // A tiny mock of the panel so the two looks can be compared at a glance.
 function StylePreview({ id }) {
   const glass = id === 'glass';
   return (
-    <div className={cn('h-20 rounded-xl p-2 flex flex-col gap-1.5 border', glass ? 'border-white/25 bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600' : 'border-slate-700 bg-slate-900')}>
-      <div className={cn('h-3 rounded-full', glass ? 'bg-white/25' : 'bg-slate-700')} />
-      <div className={cn('flex-1 rounded-lg border', glass ? 'bg-white/20 border-white/30' : 'bg-slate-800 border-slate-700')} />
-      <div className={cn('h-3 w-2/3 rounded-full border', glass ? 'bg-white/20 border-white/30' : 'bg-slate-800 border-slate-700')} />
+    <div className={cn('h-20 rounded-xl p-2 flex flex-col gap-1.5 border', glass ? 'border-white/60 bg-gradient-to-br from-sky-200 via-indigo-200 to-pink-200' : 'border-slate-700 bg-slate-900')}>
+      <div className={cn('h-3 rounded-full', glass ? 'bg-white/70' : 'bg-slate-700')} />
+      <div className={cn('flex-1 rounded-lg border', glass ? 'bg-white/40 border-white/70' : 'bg-slate-800 border-slate-700')} />
+      <div className={cn('h-3 w-2/3 rounded-full border', glass ? 'bg-white/40 border-white/70' : 'bg-slate-800 border-slate-700')} />
     </div>
   );
 }
