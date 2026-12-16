@@ -48,6 +48,7 @@ import BundleFormDialog from '@/components/admin/BundleFormDialog';
 import EditBundleDialog from '@/components/admin/EditBundleDialog';
 import EditShopItemDialog from '@/components/admin/EditShopItemDialog';
 import AdminSettingsPanel from '@/components/admin/AdminSettingsPanel';
+import AdminPanelStylePanel from '@/components/admin/AdminPanelStylePanel';
 import LogoutRestrictionPanel from '@/components/admin/LogoutRestrictionPanel';
 import MagicCardsPanel from '@/components/admin/MagicCardsPanel';
 import HelperCardsPanel from '@/components/admin/helpercards/HelperCardsPanel';
@@ -145,6 +146,14 @@ export default function Admin() {
 
   useEffect(() => { checkAdminAccess(); }, []);
   useEffect(() => { if (!isAuthenticated) return; const unsub = base44.entities.UserProfile.subscribe((event) => { if (event.type === 'update') setUsers(prev => prev.map(u => u.id === event.id ? { ...u, ...event.data } : u)); }); return unsub; }, [isAuthenticated]);
+
+  // Panel look, chosen in Settings → Admin Panel Look. Liquid Glass is a styling
+  // layer over the same panel; the current UI is the default.
+  const glassPanel = appSettings.find((s) => s.key === 'admin_panel_style')?.value?.style === 'glass';
+  useEffect(() => {
+    document.documentElement.classList.toggle('ap-glass-body', glassPanel);
+    return () => document.documentElement.classList.remove('ap-glass-body');
+  }, [glassPanel]);
 
   const checkAdminAccess = async () => {
     const profileId = localStorage.getItem('quest_profile_id');
@@ -371,7 +380,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className={`min-h-screen bg-slate-900${glassPanel ? ' ap-glass' : ''}`}>
       {isSuperAdmin && <AdminChatWidget />}
       <div className="max-w-6xl mx-auto p-4 pb-8">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex items-center justify-between mb-6">
@@ -576,6 +585,7 @@ export default function Admin() {
           <TabsContent value="wheel_library"><div className="bg-slate-800 rounded-2xl p-5 border border-slate-700"><WheelLibraryTab adminUsername={adminProfile?.username} /></div></TabsContent>
           <TabsContent value="settings">
             <div className="space-y-6">
+              <AdminPanelStylePanel appSettings={appSettings} setAppSettings={setAppSettings} />
               <AdminSettingsPanel appSettings={appSettings} setAppSettings={setAppSettings} referralSettings={referralSettings} setReferralSettings={setReferralSettings} adminReferralLinks={adminReferralLinks} setAdminReferralLinks={setAdminReferralLinks} newLinkMaxUses={newLinkMaxUses} setNewLinkMaxUses={setNewLinkMaxUses} rewardLinks={rewardLinks} setRewardLinks={setRewardLinks} showRewardLinkForm={showRewardLinkForm} setShowRewardLinkForm={setShowRewardLinkForm} isSuperAdmin={isSuperAdmin} />
               <LogoutRestrictionPanel users={users} teachers={teachers} appSettings={appSettings} setAppSettings={setAppSettings} adminUsername={adminProfile?.username} />
               <GameBuilderTokenPanel />

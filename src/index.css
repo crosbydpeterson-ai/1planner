@@ -279,3 +279,49 @@
   border: 2px solid #4f46e5;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
 }
+
+/* Admin panel look: "Liquid Glass" (chosen in the AP under Settings → Admin
+   Panel Look). Everything is scoped to the panel root, so the rest of the app
+   is untouched; the current UI is simply this block not being applied. */
+.ap-glass {
+  background-color: #0b1020;
+  background-image:
+    radial-gradient(1100px 700px at 10% -12%, rgba(99, 102, 241, 0.42), transparent 62%),
+    radial-gradient(900px 620px at 92% -6%, rgba(236, 72, 153, 0.32), transparent 64%),
+    radial-gradient(1000px 820px at 50% 112%, rgba(14, 165, 233, 0.34), transparent 66%);
+  background-attachment: fixed;
+}
+
+/* Panels, cards and the tab bar become frosted sheets. */
+.ap-glass [class*="bg-slate-800"],
+.ap-glass [class*="bg-slate-700"] {
+  background: linear-gradient(152deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  box-shadow: 0 20px 45px -22px rgba(2, 6, 23, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.ap-glass [class*="border-slate-700"],
+.ap-glass [class*="border-slate-600"] {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Fields read as etched glass instead of solid slate. */
+.ap-glass input,
+.ap-glass textarea,
+.ap-glass [role="combobox"] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Dialogs are portalled outside the panel root, so the panel marks the page
+   while it is open and they pick up the same frosted sheet. */
+.ap-glass-body [role="dialog"] {
+  background: linear-gradient(152deg, rgba(30, 41, 59, 0.94), rgba(12, 18, 34, 0.94)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow: 0 34px 80px -30px rgba(2, 6, 23, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
