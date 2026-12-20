@@ -11,7 +11,6 @@ import LockedOverlay from '@/components/common/LockedOverlay';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import GlassIcon from '@/components/ui/GlassIcon';
-import Tutorial from '@/components/tutorial/Tutorial';
 import { toast } from 'sonner';
 import LootEggVendingMachine from '@/components/shop/LootEggVendingMachine';
 
@@ -516,8 +515,6 @@ export default function Shop() {
         </Tabs>
       </div>
       
-      {/* Tutorial */}
-      <Tutorial profile={profile} currentPage="Shop" onComplete={() => {}} />
     </div>
   );
 }

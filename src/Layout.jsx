@@ -21,6 +21,8 @@ import { useTeachers } from '@/hooks/useTeachers';
 import TeacherReselectDialog from '@/components/teacher/TeacherReselectDialog';
 import MusicPlayerBar from '@/components/music/MusicPlayerBar';
 import QuickHelpLauncher from '@/components/helper/QuickHelpLauncher';
+import { TutorialProvider } from '@/components/tutorial/TutorialContext';
+import TutorialTour from '@/components/tutorial/TutorialTour';
 import { teachersForGrade } from '@/lib/grades';
 
 export default function Layout({ children, currentPageName }) {
@@ -37,6 +39,7 @@ export default function Layout({ children, currentPageName }) {
         const [currentProfile, setCurrentProfile] = useState(null);
         const [reselectRequired, setReselectRequired] = useState(false);
         const [reselectOpen, setReselectOpen] = useState(false);
+        const [tutorialActive, setTutorialActive] = useState(false);
         const { teachers } = useTeachers();
   
   useEffect(() => {
@@ -280,6 +283,11 @@ export default function Layout({ children, currentPageName }) {
   });
 
   return (
+    <TutorialProvider
+      profile={currentProfile}
+      onProfileChange={setCurrentProfile}
+      onActiveChange={setTutorialActive}>
+
     <div className="min-h-screen pb-20 relative">
       {(() => {
         const [customBgUrl, setCustomBgUrl] = [null, null];
@@ -354,7 +362,8 @@ export default function Layout({ children, currentPageName }) {
         </nav>
       )}
 
-      <Dialog open={showEmailDialog} onOpenChange={setShowEmailDialog}>
+      {/* Held back while the tour runs, then shown once it is done or skipped */}
+      <Dialog open={showEmailDialog && !tutorialActive} onOpenChange={setShowEmailDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Add your contact email</DialogTitle>
@@ -411,5 +420,10 @@ export default function Layout({ children, currentPageName }) {
         }
       `}</style>
       </div>
+
+      {/* The tour lives in the shell, so it survives every page change. It never
+          covers the sign-in screen. */}
+      {currentPageName !== 'Home' && <TutorialTour />}
+      </TutorialProvider>
       );
 }

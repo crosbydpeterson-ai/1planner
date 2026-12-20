@@ -18,7 +18,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import AssignmentCard from '@/components/quest/AssignmentCard';
 import SuperAssignmentCard from '@/components/quest/SuperAssignmentCard';
 import GlassIcon from '@/components/ui/GlassIcon';
-import Tutorial from '@/components/tutorial/Tutorial';
 import EggOpenAnimation from '@/components/eggs/EggOpenAnimation';
 
  import { toast } from 'sonner';
@@ -794,8 +793,6 @@ export default function Assignments() {
         </DialogContent>
       </Dialog>
 
-      {/* Tutorial */}
-       <Tutorial profile={profile} currentPage="Assignments" onComplete={() => {}} />
 
        {/* Auto-open egg animation on assignment completion */}
       <AnimatePresence>

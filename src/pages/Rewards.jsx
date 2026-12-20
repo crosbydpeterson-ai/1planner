@@ -17,7 +17,6 @@ import PetAvatar from '@/components/quest/PetAvatar';
 import GlassIcon from '@/components/ui/GlassIcon';
 import MagicEggCreator from '@/components/rewards/MagicEggCreator';
 import RaffleCard from '@/components/raffle/RaffleCard';
-import Tutorial from '@/components/tutorial/Tutorial';
 import DailyRewardsPanel from '@/components/rewards/DailyRewardsPanel';
 import { toast } from 'sonner';
 import { equipPet, equipTheme, equipTitle, isPetEquipped, isThemeEquipped, isTitleEquipped } from '@/lib/equipHelpers';
@@ -729,9 +728,6 @@ export default function Rewards() {
         </Tabs>
       </div>
       
-      {/* Tutorial */}
-      <Tutorial profile={profile} currentPage="Rewards" onComplete={() => {}} />
-
     </div>
   );
 }

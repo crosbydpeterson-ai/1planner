@@ -22,7 +22,6 @@ import RecentAssignmentsWidget from '@/components/dashboard/widgets/RecentAssign
 import SeasonProgressWidget from '@/components/dashboard/widgets/SeasonProgressWidget';
 import QuickNavWidget from '@/components/dashboard/widgets/QuickNavWidget';
 import GlobalEventWidget from '@/components/events/GlobalEventWidget';
-import Tutorial from '@/components/tutorial/Tutorial';
 import WhatsNewPopup from '@/components/announcements/WhatsNewPopup';
 import PromoBanner from '@/components/dashboard/PromoBanner';
 import RedeemCodeWidget from '@/components/dashboard/widgets/RedeemCodeWidget';
@@ -83,11 +82,6 @@ export default function Dashboard() {
       loadProfile();
     }
   }, [authChecked, isAuthenticated]);
-
-  const handleTutorialComplete = async () => {
-    // Reload profile to reflect tutorial completion
-    loadProfile();
-  };
 
   const loadProfile = async () => {
     const profileId = localStorage.getItem('quest_profile_id');
@@ -475,9 +469,6 @@ export default function Dashboard() {
       }
 
       {/* Events only on Events page now */}
-
-      {/* Tutorial */}
-      <Tutorial profile={profile} currentPage="Dashboard" onComplete={handleTutorialComplete} />
 
       {/* What's New Popup */}
       <WhatsNewPopup />

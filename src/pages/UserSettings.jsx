@@ -8,13 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Link, useNavigate } from 'react-router-dom';
-import { Copy, Check, ArrowLeft, Save } from 'lucide-react';
+import { Copy, Check, ArrowLeft, Save, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 import PetAvatar from '@/components/quest/PetAvatar';
 import PetCosmeticCustomizer from '@/components/quest/PetCosmeticCustomizer';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PETS } from '@/components/quest/PetCatalog';
 import SubjectAssignmentSelector from '@/components/student/SubjectAssignmentSelector';
+import { useTutorial } from '@/components/tutorial/TutorialContext';
 
 export default function UserSettings() {
   const [profile, setProfile] = useState(null);
@@ -26,7 +27,9 @@ export default function UserSettings() {
   const [saving, setSaving] = useState(false);
   const [selectedPetId, setSelectedPetId] = useState('');
   const [customPets, setCustomPets] = useState([]);
+  const [replaying, setReplaying] = useState(false);
   const navigate = useNavigate();
+  const { start: startTour } = useTutorial();
 
   useEffect(() => {
     loadProfile();
@@ -92,6 +95,18 @@ export default function UserSettings() {
     } catch (e) {
       toast.error('Failed to update pet');
     }
+  };
+
+  const handleReplayTutorial = async () => {
+    setReplaying(true);
+    try {
+      await base44.entities.UserProfile.update(profile.id, { tutorialCompleted: false });
+      setProfile({ ...profile, tutorialCompleted: false });
+      startTour();
+    } catch (e) {
+      toast.error('Could not restart the tutorial');
+    }
+    setReplaying(false);
   };
 
   const handleCopy = () => {
@@ -205,6 +220,15 @@ export default function UserSettings() {
             </Button>
           </div>
         </div>
+      </div>
+
+      <div className="bg-white rounded-xl p-6 shadow-md border border-slate-200 mb-6">
+        <h2 className="text-xl font-semibold mb-2 text-slate-700">🎓 Onboarding Tour</h2>
+        <p className="text-slate-600 mb-4 text-sm">Walk through 1Planner again — the tour starts right here and points out each part.</p>
+        <Button onClick={handleReplayTutorial} disabled={replaying} className="bg-indigo-600 hover:bg-indigo-700">
+          <RotateCcw className="w-4 h-4 mr-2" />
+          {replaying ? 'Starting…' : 'Replay tutorial'}
+        </Button>
       </div>
 
       <div className="bg-white rounded-xl p-6 shadow-md border border-slate-200">
