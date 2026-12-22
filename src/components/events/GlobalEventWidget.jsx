@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Gift, Loader2, CheckCircle2, Lock, Sparkles } from 'lucide-react';
@@ -217,6 +218,12 @@ export default function GlobalEventWidget({ profile, fullScreen = false }) {
         userProfileId: profile.id,
       });
       if (data.success) {
+        logAction({
+          actionType: 'event_reward_claim',
+          targetEntity: 'GlobalEvent',
+          targetId: event.id,
+          details: `Claimed tier ${tierIndex + 1}: ${data.rewardDescription || 'event reward'}`,
+        });
         setClaims(prev => [...prev, { eventId: event.id, userProfileId: profile.id, tierIndex }]);
         toast.success(`🎉 Claimed: ${data.rewardDescription}!`);
       }

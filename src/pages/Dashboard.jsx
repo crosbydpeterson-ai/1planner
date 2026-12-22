@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
@@ -198,6 +199,7 @@ export default function Dashboard() {
         // Fail open: don't block logout if the check itself errors.
       }
     }
+    logAction({ actionType: 'logout', targetEntity: 'UserProfile', targetId: profile?.id || '', details: `Signed out${profile?.username ? ` as ${profile.username}` : ''}` });
     logout();
   };
 
@@ -205,6 +207,7 @@ export default function Dashboard() {
     // Clear admin-session flags so they cannot carry into another login,
     // then perform the existing logout (which clears only session keys).
     localStorage.removeItem('quest_admin_auth');
+    logAction({ actionType: 'logout', targetEntity: 'UserProfile', targetId: profile?.id || '', details: `Signed out with a logout code${profile?.username ? ` as ${profile.username}` : ''}` });
     logout();
   };
 

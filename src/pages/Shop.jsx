@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -173,6 +174,13 @@ export default function Shop() {
         }
       });
       
+      logAction({
+        actionType: 'shop_purchase',
+        targetEntity: 'ShopItem',
+        targetId: item.id,
+        details: `Bought ${item.name} for ${item.price} Quest Coins`,
+      });
+
       toast.success(`✓ ${item.name} purchased!`);
       
       // Reload to sync
@@ -266,6 +274,13 @@ export default function Shop() {
         }
       });
       
+      logAction({
+        actionType: 'shop_purchase',
+        targetEntity: 'Bundle',
+        targetId: bundle.id,
+        details: `Bought bundle ${bundle.name} for ${bundle.bundlePrice} Quest Coins`,
+      });
+
       toast.success(`✓ ${bundle.name} purchased! Got ${itemCount} items!`);
       
       // Reload to sync

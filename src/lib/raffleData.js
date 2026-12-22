@@ -1,6 +1,7 @@
 import { base44 } from '@/api/base44Client';
 import { safeRead } from '@/lib/dataCache';
 import { DELIVERY, RAFFLE_STATUS, resultRecordFor } from '@/lib/raffleLogic';
+import { logAction } from '@/lib/actionLog';
 
 /**
  * Database access for raffles. Reads that an admin needs to be *current* (pause
@@ -80,7 +81,14 @@ export async function getProfilesByIds(ids) {
 }
 
 export async function createRaffle(payload) {
-  return base44.entities.Raffle.create(payload);
+  const raffle = await base44.entities.Raffle.create(payload);
+  logAction({
+    actionType: 'raffle_entry',
+    targetEntity: 'Raffle',
+    targetId: raffle.id,
+    details: `Created raffle "${raffle.title || payload?.title || ''}"`,
+  });
+  return raffle;
 }
 
 export async function updateRaffle(id, patch) {
@@ -97,7 +105,7 @@ export async function deleteRaffle(id) {
  * a locked raffle.
  */
 export async function lockRaffle({ raffle, participants, plan, seed, actor }) {
-  return base44.entities.Raffle.update(raffle.id, {
+  const updated = await base44.entities.Raffle.update(raffle.id, {
     participants,
     plan,
     seed,
@@ -105,6 +113,13 @@ export async function lockRaffle({ raffle, participants, plan, seed, actor }) {
     frozenAt: new Date().toISOString(),
     frozenBy: actor || 'admin',
   });
+  logAction({
+    actionType: 'raffle_lock',
+    targetEntity: 'Raffle',
+    targetId: raffle.id,
+    details: `Locked ${participants.length} entries and ${plan.length} draw positions for "${raffle.title}"`,
+  });
+  return updated;
 }
 
 /**
@@ -114,7 +129,14 @@ export async function lockRaffle({ raffle, participants, plan, seed, actor }) {
 export async function savePlannedResults(raffle, entries) {
   if (!entries.length) return [];
   const records = entries.map((entry) => resultRecordFor(raffle, entry));
-  return base44.entities.RaffleResult.bulkCreate(records);
+  const saved = await base44.entities.RaffleResult.bulkCreate(records);
+  logAction({
+    actionType: 'raffle_draw',
+    targetEntity: 'Raffle',
+    targetId: raffle.id,
+    details: `Drew ${entries.length} winner(s) for "${raffle.title}"`,
+  });
+  return saved;
 }
 
 export async function updateResult(id, patch) {

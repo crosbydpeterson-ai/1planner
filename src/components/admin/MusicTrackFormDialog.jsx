@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { Loader2, Upload, Link2, Image as ImageIcon, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -144,6 +145,12 @@ export default function MusicTrackFormDialog({ open, onOpenChange, track, adminP
       } else {
         saved = await base44.entities.MusicTrack.create({ ...payload, assignedProfileIds: [], lockedProfileIds: [], lockedClassKeys: [] });
       }
+      logAction({
+        actionType: track ? 'song_update' : 'song_add',
+        targetEntity: 'MusicTrack',
+        targetId: saved?.id || track?.id || '',
+        details: `${track ? 'Edited' : 'Added'} song "${payload.title}"`,
+      });
       onSaved(saved);
       toast.success(track ? 'Track updated' : 'Track created');
       onOpenChange(false);

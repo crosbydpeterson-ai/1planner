@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { nowInTimezone } from '@/lib/seasonUtils';
@@ -86,10 +87,12 @@ export default function SeasonStudio({
     const payload = draftToPayload({ ...seasonDraft, status }, status);
     if (seasonDraft.id) {
       const updated = await base44.entities.Season.update(seasonDraft.id, payload);
+      logAction({ actionType: 'season_save', targetEntity: 'Season', targetId: updated.id, details: `Saved season "${payload.name || seasonDraft.name}"` });
       onSeasonsChange(seasons.map((season) => (season.id === updated.id ? { ...season, ...payload } : season)));
       return updated;
     }
     const created = await base44.entities.Season.create(payload);
+    logAction({ actionType: 'season_save', targetEntity: 'Season', targetId: created.id, details: `Created season "${payload.name || seasonDraft.name}"` });
     onSeasonsChange([created, ...seasons]);
     return created;
   };
@@ -228,6 +231,7 @@ export default function SeasonStudio({
     try {
       const isActive = status === 'live' || status === 'scheduled';
       await base44.entities.Season.update(draft.id, { status, isActive });
+      logAction({ actionType: 'season_save', targetEntity: 'Season', targetId: draft.id, details: `Moved season "${draft.name}" to ${status}` });
       onSeasonsChange(seasons.map((season) => (season.id === draft.id ? { ...season, status, isActive } : season)));
       // Keep the draft in step, so a later auto-save can never write the old state back.
       const next = { ...draftRef.current, status };
@@ -247,6 +251,7 @@ export default function SeasonStudio({
   const removeSeason = async (season) => {
     try {
       await base44.entities.Season.delete(season.id);
+      logAction({ actionType: 'season_delete', targetEntity: 'Season', targetId: season.id, details: `Deleted season "${season.name}"` });
       onSeasonsChange(seasons.filter((item) => item.id !== season.id));
       toast.success('Season deleted');
     } catch (e) {

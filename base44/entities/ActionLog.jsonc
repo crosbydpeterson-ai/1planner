@@ -1,0 +1,52 @@
+{
+  "name": "ActionLog",
+  "type": "object",
+  "properties": {
+    "profileId": {
+      "type": "string",
+      "description": "UserProfile id of whoever did this. Null when no profile was signed in on the device, which means the write did not come from the app."
+    },
+    "username": {
+      "type": "string",
+      "description": "Display name of the profile at the time of the action, or 'no profile' when none was found."
+    },
+    "actionType": {
+      "type": "string",
+      "description": "Short action key, e.g. shop_purchase, quest_complete, daily_reward_claim, raffle_draw, redeem_code, login."
+    },
+    "targetEntity": {
+      "type": "string",
+      "description": "Entity the action changed, e.g. ShopItem"
+    },
+    "targetId": {
+      "type": "string",
+      "description": "Id of the record the action changed"
+    },
+    "details": {
+      "type": "string",
+      "description": "Short human readable summary, e.g. 'Bought Winter Fox for 50 Quest Coins'"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "app",
+        "unknown"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "app",
+      "description": "app = a signed-in profile made the change. unknown = no profile was on the device, so something outside the app touched the data."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO timestamp of the action"
+    }
+  },
+  "required": [
+    "actionType",
+    "createdAt"
+  ]
+}

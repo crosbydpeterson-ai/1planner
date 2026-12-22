@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 export default function EditBundleDialog({ bundle, onOpenChange, onSaved }) {
   const [form, setForm] = React.useState(bundle);
@@ -42,6 +43,7 @@ export default function EditBundleDialog({ bundle, onOpenChange, onSaved }) {
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={async () => {
             await base44.entities.Bundle.update(form.id, form);
+            logAction({ actionType: 'bundle_save', targetEntity: 'Bundle', targetId: form.id, details: `Edited bundle "${form.name}"` });
             onSaved(form);
             onOpenChange(false);
             toast.success('Bundle updated');

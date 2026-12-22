@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 export default function EditShopItemDialog({ item, onOpenChange, onSaved }) {
   const [form, setForm] = React.useState(item);
@@ -42,6 +43,7 @@ export default function EditShopItemDialog({ item, onOpenChange, onSaved }) {
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button onClick={async () => {
             await base44.entities.ShopItem.update(form.id, form);
+            logAction({ actionType: 'shop_item_update', targetEntity: 'ShopItem', targetId: form.id, details: `Edited "${form.name}" (${form.price} coins)` });
             onSaved(form);
             onOpenChange(false);
             toast.success('Item updated');

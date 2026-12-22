@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
 import { trackAction } from '@/lib/analyticsTracking';
+import { logAction } from '@/lib/actionLog';
 import { useNavigate, Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -318,6 +319,13 @@ export default function Assignments() {
         rewardType: 'xp',
         rewardAmount: xpToAdd,
         operationId: `quest:${profile.id}:${assignment.id}`,
+      });
+
+      logAction({
+        actionType: 'quest_complete',
+        targetEntity: 'Assignment',
+        targetId: assignment.id,
+        details: `Completed "${assignment.title}" (+${xpToAdd} XP)`,
       });
 
       // Mark daily reward eligibility (manual claim)

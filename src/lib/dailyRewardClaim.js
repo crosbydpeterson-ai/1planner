@@ -1,5 +1,6 @@
 import { base44 } from '@/api/base44Client';
 import { trackAction } from './analyticsTracking';
+import { logAction } from './actionLog';
 import {
   getChicagoDateKey,
   getDailyRewardEligibility,
@@ -201,6 +202,13 @@ export async function claimDailyReward(profile, progress, config, wheelPrize, wh
     operationId: `daily_spin:${profile.id}:${today}`,
   });
 
+  logAction({
+    actionType: 'daily_reward_claim',
+    targetEntity: 'DailyRewardProgress',
+    targetId: profile.id,
+    details: `Daily reward claimed: ${awarded || rwd?.type || 'reward'}`,
+  });
+
   return { ok: true, profile: updatedProfile, progress: updatedProgress, awarded, reward: rwd };
 }
 
@@ -309,6 +317,13 @@ export async function claimBonusSpin(profile, progress, config, wheelPrize, whee
     rewardAmount: Number(wheelPrize?.amount) || null,
     rewardId: wheelPrize?.value || null,
     operationId: `bonus_spin:${profile.id}:${today}:${Math.random().toString(36).slice(2, 8)}`,
+  });
+
+  logAction({
+    actionType: 'daily_reward_claim',
+    targetEntity: 'DailyRewardProgress',
+    targetId: profile.id,
+    details: `Bonus spin claimed: ${awarded || wheelPrize?.type || 'reward'}`,
   });
 
   return { ok: true, profile: updatedProfile, progress: updatedProgress, awarded, reward: wheelPrize };

@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { PETS } from '@/components/quest/PetCatalog';
 import { THEMES } from '@/components/quest/ThemeCatalog';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 export default function RewardLinkFormDialog({ open, onOpenChange, form, setForm, isSuperAdmin, customPets, customThemes, onCreated }) {
   const handleCreate = async () => {
@@ -16,6 +17,7 @@ export default function RewardLinkFormDialog({ open, onOpenChange, form, setForm
       return;
     }
     const newLink = await base44.entities.RewardLink.create(form);
+    logAction({ actionType: 'reward_link_create', targetEntity: 'RewardLink', targetId: newLink.id, details: `Created reward link "${newLink.name}" (${newLink.rewardType})` });
     onCreated(newLink);
     setForm({
       name: '', rewardType: 'xp', rewardValue: 100, rewardData: {},

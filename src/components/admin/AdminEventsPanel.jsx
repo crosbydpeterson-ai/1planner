@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Play, Square, RefreshCw } from 'lucide-react';
@@ -90,6 +91,7 @@ export default function AdminEventsPanel() {
         });
         setEvents(prev => [...prev.map(e => ({ ...e, isActive: false })), newEv]);
       }
+      logAction({ actionType: 'event_save', targetEntity: 'AdminEvent', targetId: eventType.type, details: `Started event "${eventType.name}"` });
       toast.success(`🎉 ${eventType.name} is now LIVE for all students!`);
     } catch (e) {
       toast.error('Failed to activate: ' + e.message);
@@ -105,6 +107,7 @@ export default function AdminEventsPanel() {
         endTime: new Date().toISOString(),
       });
       setEvents(prev => prev.map(e => e.id === ev.id ? { ...e, isActive: false } : e));
+      logAction({ actionType: 'event_save', targetEntity: 'AdminEvent', targetId: ev.id, details: `Stopped event "${ev.name}"` });
       toast.success('Event stopped');
     } catch (e) {
       toast.error('Failed: ' + e.message);

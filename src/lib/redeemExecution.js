@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { PETS } from '@/components/quest/PetCatalog';
 import {
   CUSTOM_PET_PREFIX,
@@ -148,6 +149,13 @@ export async function redeemCodeForProfile({ code, profileId, fallbackProfile = 
     const usedBy = entry.usedBy || [];
     if (usedBy.includes(freshProfile.id)) throw redeemError('You have already redeemed this code.');
     await base44.entities.RedeemCode.update(entry.id, { usedBy: [...usedBy, freshProfile.id] });
+
+    logAction({
+      actionType: 'redeem_code',
+      targetEntity: 'RedeemCode',
+      targetId: entry.id,
+      details: `Redeemed ${normalized}: ${plan.message}`,
+    });
 
     return {
       outcome: OUTCOME.REDEEMED,

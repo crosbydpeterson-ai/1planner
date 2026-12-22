@@ -1,5 +1,6 @@
 import React from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { Plus, Lock, X, Check, Save, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,7 +87,7 @@ export default function AdminSettingsPanel({ appSettings, setAppSettings, referr
         <div className="space-y-4">
           <div className="flex gap-3">
             <div className="flex-1"><Label className="text-slate-300 mb-2 block">Max Uses</Label><Input type="number" value={newLinkMaxUses} onChange={(e) => setNewLinkMaxUses(parseInt(e.target.value) || 1)} min="1" className="bg-slate-800/50 border-white/10 text-white" /></div>
-            <div className="flex items-end"><Button onClick={async () => { const profileId = localStorage.getItem('quest_profile_id'); const nl = await base44.entities.ReferralLink.create({ referrerId: profileId, usedBy: [], maxUses: newLinkMaxUses, isAdminLink: true }); setAdminReferralLinks([nl, ...adminReferralLinks]); toast.success(`Created link with ${newLinkMaxUses} uses!`); }} className="bg-gradient-to-r from-emerald-500 to-teal-500"><Plus className="w-4 h-4 mr-2" />Create Link</Button></div>
+            <div className="flex items-end"><Button onClick={async () => { const profileId = localStorage.getItem('quest_profile_id'); const nl = await base44.entities.ReferralLink.create({ referrerId: profileId, usedBy: [], maxUses: newLinkMaxUses, isAdminLink: true }); logAction({ actionType: 'referral_link_create', targetEntity: 'ReferralLink', targetId: nl.id, details: `Created referral link with ${newLinkMaxUses} uses` }); setAdminReferralLinks([nl, ...adminReferralLinks]); toast.success(`Created link with ${newLinkMaxUses} uses!`); }} className="bg-gradient-to-r from-emerald-500 to-teal-500"><Plus className="w-4 h-4 mr-2" />Create Link</Button></div>
           </div>
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {adminReferralLinks.map((link) => { const usedCount = link.usedBy?.length || 0; const remaining = link.maxUses - usedCount; const linkUrl = `${window.location.origin}/Home?ref=${link.id}`; return (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -126,6 +127,8 @@ export default function Home() {
       localStorage.setItem('quest_profile_id', profile.id);
       localStorage.setItem('quest_username', profile.username);
 
+      logAction({ actionType: 'login', targetEntity: 'UserProfile', targetId: profile.id, details: `Signed in as ${profile.username}` });
+
       onProfileSwitch();
       setSession(profile);
       navigate(createPageUrl('Dashboard'));
@@ -141,6 +144,7 @@ export default function Home() {
     localStorage.setItem('quest_user_id', profile.userId);
     localStorage.setItem('quest_profile_id', profile.id);
     localStorage.setItem('quest_username', profile.username);
+    logAction({ actionType: 'login', targetEntity: 'UserProfile', targetId: profile.id, details: `Signed in with a magic card as ${profile.username}` });
     onProfileSwitch();
     setSession(profile);
     navigate(createPageUrl('Dashboard'));

@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 export default function BundleFormDialog({ open, onOpenChange, form, setForm, onCreated }) {
   const handleCreate = async () => {
@@ -14,6 +15,7 @@ export default function BundleFormDialog({ open, onOpenChange, form, setForm, on
       return;
     }
     const newBundle = await base44.entities.Bundle.create(form);
+    logAction({ actionType: 'bundle_save', targetEntity: 'Bundle', targetId: newBundle.id, details: `Created bundle "${newBundle.name}" at ${newBundle.bundlePrice} coins` });
     onCreated(newBundle);
     setForm({
       name: '', description: '', itemIds: [], originalPrice: 0, bundlePrice: 0, discountPercent: 20,

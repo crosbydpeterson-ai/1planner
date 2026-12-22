@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 export default function CreateShopItemDialog({ open, onOpenChange, form, setForm, customPets, customThemes, isSuperAdmin, onCreated }) {
   return (
@@ -39,6 +40,7 @@ export default function CreateShopItemDialog({ open, onOpenChange, form, setForm
           <Button onClick={async () => {
             if (!form.name.trim()) { toast.error('Enter item name'); return; }
             const newItem = await base44.entities.ShopItem.create(form);
+            logAction({ actionType: 'shop_item_create', targetEntity: 'ShopItem', targetId: newItem.id, details: `Created "${newItem.name}" for ${newItem.price} coins` });
             onCreated(newItem);
             onOpenChange(false);
             setForm({ name: '', description: '', itemType: 'pet', itemData: {}, price: 50, rarity: 'common', isLimited: false, stockLimit: null, stockRemaining: null, startDate: '', endDate: '', isActive: true });

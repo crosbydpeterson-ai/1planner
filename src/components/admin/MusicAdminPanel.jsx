@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { logAction } from '@/lib/actionLog';
 import { Plus, Edit2, Trash2, Lock, Music2, ListMusic, Loader2, Search, Inbox } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,6 +41,7 @@ export default function MusicAdminPanel({ adminProfile, users }) {
   const handleDelete = async (t) => {
     if (!confirm(`Delete "${t.title}"?`)) return;
     await base44.entities.MusicTrack.delete(t.id);
+    logAction({ actionType: 'song_remove', targetEntity: 'MusicTrack', targetId: t.id, details: `Removed song "${t.title}"` });
     setTracks(tracks.filter(x => x.id !== t.id));
     toast.success('Track deleted');
   };

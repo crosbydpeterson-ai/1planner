@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { logAction } from '@/lib/actionLog';
 
 const INITIAL_FORM = {
   name: '', description: '', imageUrl: '', itemIds: [], originalPrice: 0, bundlePrice: 0,
@@ -21,6 +22,7 @@ export default function ManualPackDialog({ open, onOpenChange, form, setForm, sh
       return;
     }
     const newBundle = await base44.entities.Bundle.create(form);
+    logAction({ actionType: 'bundle_save', targetEntity: 'Bundle', targetId: newBundle.id, details: `Created pack "${newBundle.name}" at ${newBundle.bundlePrice} coins` });
     onCreated(newBundle);
     setForm({ ...INITIAL_FORM });
     onOpenChange(false);
