@@ -47,7 +47,7 @@ export default function CyrusPanel({ onClose, onDenied }) {
   };
 
   return (
-    <div className="fixed bottom-40 right-4 z-[55] w-[min(22rem,calc(100vw-2rem))] h-[26rem] flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    <div className="fixed bottom-40 right-4 z-[55] w-[min(22rem,calc(100vw-2rem))] h-[min(26rem,calc(100vh-13rem))] flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-100">
         <div className="flex items-center gap-2">
           <span className="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center">
