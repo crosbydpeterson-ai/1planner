@@ -110,16 +110,6 @@ export default function Home() {
         return;
       }
 
-      // Verify PIN (stored as hashed in localStorage for demo)
-      const storedHash = localStorage.getItem(`pin_${profile.userId}`);
-      const inputHash = btoa(pin); // Simple encoding for demo
-
-      if (storedHash && storedHash !== inputHash) {
-        setError('Incorrect PIN');
-        setLoading(false);
-        return;
-      }
-
       // Check if user is locked
       if (profile.isLocked) {
         setError('Your account has been locked. Please contact an admin.');
@@ -127,8 +117,10 @@ export default function Home() {
         return;
       }
 
-      // Open the server session: the token it returns is what lets this device
-      // call the app's backend functions.
+      // The server is the only thing that decides whether this PIN is right: it
+      // checks the passcode hash stored on the profile and signs a token only
+      // when it matches. The hash remembered on this device never lets a login
+      // through on its own.
       try {
         await startSession({ profileId: profile.id, passcode: pin });
       } catch (sessionError) {
@@ -136,6 +128,9 @@ export default function Home() {
         setLoading(false);
         return;
       }
+
+      // Remember the PIN on this device for convenience only.
+      localStorage.setItem(`pin_${profile.userId}`, btoa(pin));
 
       // Store session
       localStorage.setItem('quest_user_id', profile.userId);

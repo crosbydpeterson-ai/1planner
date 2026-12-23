@@ -1,5 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
-import { signSessionToken, passcodeHash, requireAdmin, TOKEN_TTL_SECONDS } from '../../shared/session.ts';
+import { signSessionToken, passcodeHash, passcodeMatches, requireAdmin, TOKEN_TTL_SECONDS } from '../../shared/session.ts';
 
 // Mints the 12-hour session token the app sends as x-session-token on every
 // sensitive function call. Three ways in, all of them credentials the app
@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
 
     const issue = async (profile) => {
-      const { token, payload } = await signSessionToken({ profileId: profile.id, rank: profile.rank });
+      const { token, payload } = await signSessionToken({ profileId: profile.id });
       return Response.json({
         token,
         profileId: profile.id,
@@ -88,12 +88,19 @@ Deno.serve(async (req) => {
       return await issue(profile);
     }
 
-    // 3. Username + 4-digit PIN, checked exactly like the login screen:
-    //    a stored passcode must match; a profile that has none yet has the
-    //    passcode it signs in with enrolled, once.
+    // 3. Username + 4-digit PIN. The stored passcode hash on the profile is the
+    //    only thing that can approve this: no token leaves here unless it matched.
     const { profileId, passcode } = body;
-    if (!profileId || passcode === undefined || passcode === null || String(passcode) === '') {
+    const submitted = String(passcode ?? '').trim();
+    if (!profileId || !submitted) {
       return Response.json({ error: 'profileId and passcode are required' }, { status: 400 });
+    }
+
+    // A PIN is digits. Anything else — an encoded blob, for instance — can never
+    // be a passcode, so it is refused before it can be compared.
+    if (!/^\d+$/.test(submitted)) {
+      noteFailure(profileId);
+      return deny('Incorrect PIN');
     }
 
     if (lockedOut(profileId)) {
@@ -102,18 +109,19 @@ Deno.serve(async (req) => {
 
     const profile = await loadProfile(profileId);
     if (!profile) return deny('Username not found. Please sign up first.');
+    if (profile.isLocked) return deny('Your account has been locked. Please contact an admin.', 403);
 
-    const inputHash = passcodeHash(passcode);
     if (profile.pinHash) {
-      if (profile.pinHash !== inputHash) {
+      if (!passcodeMatches(profile.pinHash, submitted)) {
         noteFailure(profileId);
         return deny('Incorrect PIN');
       }
     } else {
-      await base44.asServiceRole.entities.UserProfile.update(profile.id, { pinHash: inputHash });
+      // Migration: the first sign-in on an account that has no passcode yet
+      // enrols the PIN it used (single encoded), and from then on that account
+      // needs the right PIN like every other.
+      await base44.asServiceRole.entities.UserProfile.update(profile.id, { pinHash: passcodeHash(submitted) });
     }
-
-    if (profile.isLocked) return deny('Your account has been locked. Please contact an admin.', 403);
 
     failures.delete(profileId);
     return await issue(profile);

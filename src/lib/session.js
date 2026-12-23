@@ -99,7 +99,15 @@ export async function callFunction(name, payload = {}) {
 
 /** Starts (or refreshes) the 12-hour session and stores its token. */
 export async function startSession(credentials) {
-  const { data } = await callFunction('session', credentials);
+  // A login attempt (PIN or card) answers 401 when the credential is refused,
+  // which is not a lost session: it must never clear this device or queue a
+  // sign-in notice. An admin's card switch does use the current session, so it
+  // keeps the usual handling.
+  const loginAttempt = !credentials?.switchToProfileId;
+  const response = loginAttempt
+    ? await clientFor(getSessionToken()).functions.invoke('session', credentials)
+    : await callFunction('session', credentials);
+  const data = response?.data;
   if (!data?.token) throw new Error('Could not start a session');
   setSessionToken(data.token);
   return data;

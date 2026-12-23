@@ -6,14 +6,31 @@
 // HMAC-SHA256 over { profileId, rank, issuedAt, expiresAt } with a server secret.
 //
 // A function calls requireProfile() (a signed-in student) or requireAdmin()
-// (rank admin / super_admin read from the profile on the server, never from the
-// request body) and returns the response it hands back when the check fails.
+// (an admin, decided by the allowlist below — never by the request body and
+// never by UserProfile.rank, which the app itself can write) and returns the
+// response it hands back when the check fails.
 
 const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 export { TOKEN_TTL_SECONDS };
+
+// Who is an admin. UserProfile.rank is writable from the app, so a student could
+// set it on their own record; this list, which only a deploy can change, is the
+// one thing that grants admin work. Add a profile id here to make an admin.
+const ADMIN_RANKS = new Map([
+  ['69bcb9a8dd745a9f733f8c8a', 'admin'], // brayden woo
+  ['69bc43e5cde5e53038376b3f', 'admin'], // iceman1024
+  ['697772679d43fa9d85532e7f', 'admin'], // raphaela
+  ['696e37288ff62b308c37e509', 'super_admin'], // crosby
+]);
+
+/** The rank this profile id holds on the server, or null for a student. */
+export const adminRankFor = (profileId) =>
+  profileId ? ADMIN_RANKS.get(String(profileId)) || null : null;
+
+export const isAdminProfile = (profileId) => !!adminRankFor(profileId);
 
 const toBase64Url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -44,11 +61,23 @@ function signingKey() {
 // The login screen stores the PIN as btoa(pin); the server checks the same value.
 export const passcodeHash = (pin) => btoa(String(pin ?? '').trim());
 
-export async function signSessionToken({ profileId, rank }) {
+// A stored hash is single encoded (btoa(pin)). One account was saved double
+// encoded (btoa(btoa(pin))), so both forms of the submitted PIN are accepted.
+// Only a plain PIN gets that far — anything else (an encoded blob, which would
+// collide with the double encoded form) is refused by the caller.
+export function passcodeMatches(storedHash, pin) {
+  const value = String(pin ?? '').trim();
+  if (!storedHash || !/^\d+$/.test(value)) return false;
+  const single = btoa(value);
+  return storedHash === single || storedHash === btoa(single);
+}
+
+export async function signSessionToken({ profileId }) {
   const issuedAt = Math.floor(Date.now() / 1000);
   const payload = {
     profileId,
-    rank: rank === 'admin' || rank === 'super_admin' ? rank : 'user',
+    // Never the caller's word: the allowlist decides.
+    rank: adminRankFor(profileId) || 'user',
     issuedAt,
     expiresAt: issuedAt + TOKEN_TTL_SECONDS,
   };
@@ -98,7 +127,7 @@ export async function authenticate(req, base44) {
       const profile = rows?.[0];
       if (!profile) return { ok: false, response: unauthorized() };
       if (profile.isLocked) return { ok: false, response: unauthorized('Your account has been locked. Please contact an admin.') };
-      const rank = isAdminRank(profile.rank) ? profile.rank : 'user';
+      const rank = adminRankFor(profile.id) || 'user';
       return {
         ok: true,
         session: { profileId: profile.id, username: profile.username || '', rank, isAdmin: isAdminRank(rank) },
