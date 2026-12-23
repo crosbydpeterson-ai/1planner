@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { callFunction, setLoginNotice } from '@/lib/session';
+import { callFunction, endSessionAndNotify } from '@/lib/session';
 import { trackAction } from '@/lib/analyticsTracking';
 import { logAction } from '@/lib/actionLog';
 import { useNavigate, Link } from 'react-router-dom';
@@ -89,8 +89,10 @@ export default function Assignments() {
     try {
       profiles = await fetchProfileWithRetry(profileId);
     } catch (e) {
+      // Never a blank error page: the remembered session is cleared and the
+      // student is sent to the login screen, where one PIN tap gets them back in.
       console.error('Error loading profile:', e);
-      setLoginNotice('Please sign in again.');
+      endSessionAndNotify();
       navigate(createPageUrl('Home'));
       setLoading(false);
       return;

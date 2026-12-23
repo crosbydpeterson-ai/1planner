@@ -62,18 +62,15 @@ export const setLoginNotice = (message) => {
   }
 };
 
-// An expired or refused session drops the student on the normal login screen
-// with a short message — never a blank screen.
-const handleUnauthorized = () => {
-  const hadProfile = (() => {
-    try {
-      return !!localStorage.getItem('quest_profile_id');
-    } catch {
-      return false;
-    }
-  })();
+// A lost or refused session clears everything this device remembers and leaves a
+// note for the login screen. One tap of the student's PIN gets them back in.
+export const endSessionAndNotify = (message = 'Please sign in again to continue') => {
   clearSession();
-  if (hadProfile) setLoginNotice('Please sign in again.');
+  setLoginNotice(message);
+};
+
+const handleUnauthorized = () => {
+  endSessionAndNotify();
   if (typeof window !== 'undefined' && window.location.pathname !== '/') {
     window.location.href = '/';
   }
