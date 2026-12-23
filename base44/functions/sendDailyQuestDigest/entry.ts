@@ -86,6 +86,14 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
 
+    // The scheduler calls this with no user session, so the protection is a
+    // once-a-day guard: triggering the endpoint again cannot re-mail students.
+    const today = new Date().toISOString().slice(0, 10);
+    const [digestMarker] = await base44.asServiceRole.entities.AppSetting.filter({ key: 'digest_last_sent' });
+    if (digestMarker?.value?.date === today) {
+      return Response.json({ sent: 0, skipped: true, message: 'Digest already sent today' });
+    }
+
     // Use service role for scheduled invocation and data access
     const accessToken = await base44.asServiceRole.connectors.getAccessToken('gmail');
 
@@ -122,6 +130,13 @@ Deno.serve(async (req) => {
       } catch (e) {
         errors.push({ to: student.userId, error: String(e?.message || e) });
       }
+    }
+
+    const markerValue = { date: today, sent: sentCount };
+    if (digestMarker) {
+      await base44.asServiceRole.entities.AppSetting.update(digestMarker.id, { value: markerValue });
+    } else if (sentCount > 0) {
+      await base44.asServiceRole.entities.AppSetting.create({ key: 'digest_last_sent', value: markerValue });
     }
 
     return Response.json({ sent: sentCount, errors });

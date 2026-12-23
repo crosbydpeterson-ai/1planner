@@ -1,12 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireAdmin } from '../../shared/session.ts';
 
 function json(data, status = 200) { return Response.json(data, { status }); }
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { action, payload } = await req.json();
+    const { action, payload } = await req.json().catch(() => ({}));
     if (!action) return json({ error: 'action is required' }, 400);
 
     switch (action) {

@@ -12,7 +12,7 @@ const AuthContext = createContext();
 const PROFILE_ID_KEY = 'quest_profile_id';
 const USERNAME_KEY = 'quest_username';
 const USER_ID_KEY = 'quest_user_id';
-const SESSION_KEYS = [PROFILE_ID_KEY, USERNAME_KEY, USER_ID_KEY];
+const SESSION_KEYS = [PROFILE_ID_KEY, USERNAME_KEY, USER_ID_KEY, 'quest_session_token'];
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);

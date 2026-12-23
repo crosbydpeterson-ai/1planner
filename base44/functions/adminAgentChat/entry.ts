@@ -1,9 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const { action, conversationId, message, agentName } = await req.json();
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
+
+    const { action, conversationId, message, agentName } = await req.json().catch(() => ({}));
 
     if (action === 'create_conversation') {
       const conv = await base44.asServiceRole.agents.createConversation({

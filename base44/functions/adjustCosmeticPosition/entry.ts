@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireProfile } from '../../shared/session.ts';
 
 function json(data, status = 200) {
   return Response.json(data, { status });
@@ -7,20 +8,16 @@ function json(data, status = 200) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const body = await req.json();
-    const { profileId, username, cosmeticId, set, dx, dy } = body || {};
+    const body = await req.json().catch(() => ({}));
+    const { cosmeticId, set, dx, dy } = body || {};
     if (!cosmeticId) return json({ error: 'cosmeticId is required' }, 400);
 
-    // Locate target user profile
-    let target;
-    if (profileId) {
-      const rows = await base44.asServiceRole.entities.UserProfile.filter({ id: profileId });
-      target = rows?.[0];
-    } else if (username) {
-      const rows = await base44.asServiceRole.entities.UserProfile.filter({ username });
-      target = rows?.[0];
-    }
+    // Only the signed-in student's own cosmetic positions can change.
+    const rows = await base44.asServiceRole.entities.UserProfile.filter({ id: auth.session.profileId });
+    const target = rows?.[0];
     if (!target) return json({ error: 'Target user not found' }, 404);
 
     const positions = { ...(target.cosmeticPositions || {}) };

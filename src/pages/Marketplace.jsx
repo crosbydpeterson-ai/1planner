@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
@@ -159,7 +160,7 @@ export default function Marketplace() {
 
   const handleBuy = async (listing) => {
     if (!profile) return;
-    const { data } = await base44.functions.invoke('buyMarketplaceListing', {
+    const { data } = await callFunction('buyMarketplaceListing', {
       listingId: listing.id,
       buyerProfileId: profile.id
     });
@@ -174,7 +175,7 @@ export default function Marketplace() {
   };
 
   const handleAcceptOffer = async (offer) => {
-    const { data } = await base44.functions.invoke('acceptTradeOffer', { offerId: offer.id, receiverProfileId: profile.id });
+    const { data } = await callFunction('acceptTradeOffer', { offerId: offer.id, receiverProfileId: profile.id });
     if (data?.success) await loadAll();
   };
 

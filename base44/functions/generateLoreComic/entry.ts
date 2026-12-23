@@ -1,10 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
 import { jsPDF } from 'npm:jspdf@2.5.2';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
-  const user = await base44.auth.me();
-  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  const auth = await requireAdmin(req, base44);
+  if (!auth.ok) return auth.response;
 
   // Fetch all pets
   const pets = await base44.asServiceRole.entities.CustomPet.list('-created_date', 200);

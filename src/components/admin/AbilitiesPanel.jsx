@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -47,7 +48,7 @@ export default function AbilitiesPanel() {
     if (!confirm(forceAll ? 'Re-assign ability categories for ALL pets (overwrites existing)?' : 'Use AI to assign ability categories for pets that don\'t have one?')) return;
     setBulkLoading(true);
     try {
-      const { data } = await base44.functions.invoke('suggestPetAbilities', {
+      const { data } = await callFunction('suggestPetAbilities', {
         profileId: profileId(), mode: 'bulk', forceAll
       });
       if (data?.success) {
@@ -65,7 +66,7 @@ export default function AbilitiesPanel() {
   const handleSuggestOne = async (pet) => {
     setPerPetLoading(prev => ({ ...prev, [pet.id]: true }));
     try {
-      const { data } = await base44.functions.invoke('suggestPetAbilities', {
+      const { data } = await callFunction('suggestPetAbilities', {
         profileId: profileId(), petIds: [pet.id]
       });
       if (data?.success) {

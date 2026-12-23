@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   let base44;
@@ -6,6 +7,9 @@ Deno.serve(async (req) => {
 
   try {
     base44 = createClientFromRequest(req);
+    // Egg generation spends AI credits, so it is admin-only.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
     const body = await req.json();
     jobId = body.jobId;

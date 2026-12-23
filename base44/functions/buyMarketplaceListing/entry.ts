@@ -1,14 +1,19 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const body = await req.json();
-    const { listingId, buyerProfileId } = body || {};
-    if (!listingId || !buyerProfileId) {
-      return Response.json({ error: 'Missing listingId or buyerProfileId' }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    const { listingId } = body || {};
+    if (!listingId) {
+      return Response.json({ error: 'Missing listingId' }, { status: 400 });
     }
+    // The buyer is always the signed-in student, never a profileId from the body.
+    const buyerProfileId = auth.session.profileId;
 
     // Load listing
     const listings = await base44.asServiceRole.entities.MarketplaceListing.filter({ id: listingId });

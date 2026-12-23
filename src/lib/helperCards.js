@@ -9,6 +9,7 @@
 // the HelperAction row is the audit trail either way.
 import { base44 } from '@/api/base44Client';
 import { onProfileSwitch } from '@/lib/dataCache';
+import { startSession } from '@/lib/session';
 import { normalizeDesign } from '@/lib/cardDesigns';
 import { songGrantPatch } from '@/lib/songGift';
 
@@ -264,18 +265,24 @@ const addCoins = async (profile, amount) => {
 // The student passcode is the 4-digit PIN this device remembers for the profile
 // (pin_<userId>), the same one the Admin panel resets. A reset clears it and
 // writes the passcode the student chooses, so the old one stops working.
-export const setStoredPasscode = (profile, pin) => {
+export const setStoredPasscode = async (profile, pin) => {
   const value = String(pin || '');
   if (!/^\d{4}$/.test(value)) throw helperError('Choose a 4-digit passcode.');
   if (!profile?.userId) throw helperError('This account has no sign-in id, so its passcode cannot be reset.');
   localStorage.removeItem(`pin_${profile.userId}`);
   localStorage.setItem(`pin_${profile.userId}`, btoa(value));
+  // The server checks the same value, so the profile keeps a copy of it.
+  await base44.entities.UserProfile.update(profile.id, { pinHash: btoa(value) });
 };
 
-export const switchDeviceAccount = (profile) => {
+export const switchDeviceAccount = async (profile) => {
+  // An admin's card moves this device to the student's account; the server
+  // issues that student's session because the admin's own token is presented.
+  const session = await startSession({ switchToProfileId: profile.id });
   localStorage.setItem('quest_user_id', profile.userId);
   localStorage.setItem('quest_profile_id', profile.id);
   localStorage.setItem('quest_username', profile.username);
+  if (session?.token) localStorage.setItem('quest_session_token', session.token);
   onProfileSwitch();
 };
 
@@ -349,7 +356,7 @@ export const performHelperAction = async ({ actionType, target, detail }) => {
   }
 
   if (actionType === 'reset_passcode') {
-    setStoredPasscode(target, detail?.pin);
+    await setStoredPasscode(target, detail?.pin);
     return {
       summary: 'Sign-in passcode reset on this device',
       changes: { passcode: { before: 'old passcode', after: 'new passcode' } },
@@ -357,7 +364,7 @@ export const performHelperAction = async ({ actionType, target, detail }) => {
   }
 
   if (actionType === 'switch_account') {
-    switchDeviceAccount(target);
+    await switchDeviceAccount(target);
     return {
       summary: 'This device now signs in as this student',
       changes: { account: { before: String(detail?.fromName || 'previous account'), after: target.username } },

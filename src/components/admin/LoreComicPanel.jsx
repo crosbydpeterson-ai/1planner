@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { BookOpen, Wand2, Download, Loader2, ScrollText, RefreshCw, ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -121,7 +122,7 @@ export default function LoreComicPanel() {
   const downloadComic = async () => {
     setDownloadingPdf(true);
     try {
-      const response = await base44.functions.invoke('generateLoreComic', {});
+      const response = await callFunction('generateLoreComic', {});
       // The response is binary PDF — open via blob
       const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);

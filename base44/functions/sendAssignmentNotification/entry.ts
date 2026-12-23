@@ -1,10 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    // Sending quest emails is admin-only.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { assignmentId } = await req.json();
+    const { assignmentId } = await req.json().catch(() => ({}));
     if (!assignmentId) return Response.json({ error: 'Missing assignmentId' }, { status: 400 });
 
     // Load assignment

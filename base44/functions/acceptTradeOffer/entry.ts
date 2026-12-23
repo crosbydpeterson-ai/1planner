@@ -1,14 +1,19 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const body = await req.json();
-    const { offerId, receiverProfileId } = body || {};
-    if (!offerId || !receiverProfileId) {
-      return Response.json({ error: 'Missing offerId or receiverProfileId' }, { status: 400 });
+    const body = await req.json().catch(() => ({}));
+    const { offerId } = body || {};
+    if (!offerId) {
+      return Response.json({ error: 'Missing offerId' }, { status: 400 });
     }
+    // The receiver is always the signed-in student, never a profileId from the body.
+    const receiverProfileId = auth.session.profileId;
 
     // Load offer
     const offers = await base44.asServiceRole.entities.TradeOffer.filter({ id: offerId });

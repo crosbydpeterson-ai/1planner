@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireAdmin } from '../../shared/session.ts';
 
 const VALID_CATEGORIES = ['fire','ice','storm','nature','shadow','light','ocean','chaos','time','crystal'];
 
@@ -17,16 +18,16 @@ const CATEGORY_HINTS = `Categories you can choose from:
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
-    const { profileId, mode, petIds } = body;
+    // AI ability assignment spends credits, so it is admin-only.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
+
+    const body = await req.json().catch(() => ({}));
+    const { mode, petIds } = body;
+    const profileId = auth.session.profileId;
 
     if (!profileId) {
       return Response.json({ error: 'Missing profileId' }, { status: 400 });
-    }
-    // Trust the pin-based profileId — verify it exists.
-    const profiles = await base44.asServiceRole.entities.UserProfile.filter({ id: profileId });
-    if (!profiles.length) {
-      return Response.json({ error: 'Invalid profileId' }, { status: 401 });
     }
 
     if (mode === 'bulk') {

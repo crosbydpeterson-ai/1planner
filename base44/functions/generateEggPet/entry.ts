@@ -1,14 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { action, petIdea, eggId, petData, profileId } = await req.json();
-
-    if (!profileId) {
-      return Response.json({ error: 'Missing profileId' }, { status: 400 });
-    }
+    const { action, petIdea, eggId, petData } = await req.json().catch(() => ({}));
+    // An egg only ever hatches for the signed-in student.
+    const profileId = auth.session.profileId;
 
     if (action === 'generate') {
       // Validate profile exists

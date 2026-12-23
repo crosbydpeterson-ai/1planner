@@ -1,10 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { xpAmount, userProfileId } = await req.json();
+    const { xpAmount } = await req.json().catch(() => ({}));
 
     if (!xpAmount || xpAmount <= 0) {
       return Response.json({ error: 'Invalid XP amount' }, { status: 400 });

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,7 +19,7 @@ export default function AdminEmailBroadcast() {
     if (!subject.trim() || !body.trim()) return;
     setSending(true);
     try {
-      const res = await base44.functions.invoke('sendAdminBroadcast', { subject, body });
+      const res = await callFunction('sendAdminBroadcast', { subject, body });
       setResult(res.data);
     } catch (e) {
       const apiError = e?.response?.data?.error;
@@ -43,7 +44,7 @@ export default function AdminEmailBroadcast() {
     if (!selectedAssignmentId) return;
     setSendingAssign(true);
     try {
-      const res = await base44.functions.invoke('sendAssignmentNotification', { assignmentId: selectedAssignmentId });
+      const res = await callFunction('sendAssignmentNotification', { assignmentId: selectedAssignmentId });
       setResult(res.data);
     } catch (e) {
       const apiError = e?.response?.data?.error;

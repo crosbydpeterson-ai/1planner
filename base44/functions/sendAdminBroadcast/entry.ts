@@ -1,10 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    // Mass email is admin-only.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { subject, body } = await req.json();
+    const { subject, body } = await req.json().catch(() => ({}));
     if (!subject || !body) return Response.json({ error: 'Missing subject or body' }, { status: 400 });
 
     

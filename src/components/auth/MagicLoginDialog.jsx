@@ -9,6 +9,7 @@ import { ScanLine, Hash, Keyboard, Camera, RefreshCw, Loader2, ArrowLeft } from 
 import MagicCardScanner from '@/components/auth/MagicCardScanner';
 import { resolveCard, cardPinMatches, normalizeCardNumber } from '@/lib/magicCards';
 import { grantMagicCardReward } from '@/lib/magicCardReward';
+import { startSession } from '@/lib/session';
 import { primeScanAudio, playScanSound, playRejectSound } from '@/lib/scanSound';
 import { useToast } from '@/components/ui/use-toast';
 import confetti from 'canvas-confetti';
@@ -76,6 +77,9 @@ export default function MagicLoginDialog({ open, onOpenChange, onUnlocked }) {
         setBusy(false);
         return;
       }
+      // The card is the credential: the server checks it and mints the session.
+      await startSession({ cardId: matchedCard.id, cardPin: pin });
+
       // A card just opened an account — a little celebration makes it feel magic.
       try {
         confetti({ particleCount: 90, spread: 80, startVelocity: 42, origin: { y: 0.65 } });

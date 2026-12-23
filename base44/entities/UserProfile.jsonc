@@ -221,6 +221,10 @@
     "adminPanelPassword": {
       "type": "string"
     },
+    "pinHash": {
+      "type": "string",
+      "description": "btoa() of the 4-digit sign-in passcode, the same value the login screen keeps on the device. The session function compares it before minting a token. Set at signup and whenever a passcode is reset."
+    },
     "equippedBoothSkinId": {
       "type": "string"
     },

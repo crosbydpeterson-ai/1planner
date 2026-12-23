@@ -1,19 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    // Admin rank comes from the verified session, never from the request body.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const body = await req.json();
-    const { fromProfileId, toProfileId, itemType, itemId, callerProfileId } = body || {};
-
-    // Verify the caller is an admin via callerProfileId
-    if (callerProfileId) {
-      const callerArr = await base44.asServiceRole.entities.UserProfile.filter({ id: callerProfileId });
-      const me = callerArr?.[0];
-      const isAdmin = !!me && ((me.rank === 'admin' || me.rank === 'super_admin') || (me.username || '').toLowerCase() === 'crosby');
-      if (!isAdmin) return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
-    }
+    const body = await req.json().catch(() => ({}));
+    const { fromProfileId, toProfileId, itemType, itemId } = body || {};
     const allowed = ['pet','theme','title','cosmetic','boothskin'];
     if (!fromProfileId || !toProfileId || !itemType || !itemId || !allowed.includes(itemType)) {
       return Response.json({ error: 'Invalid payload' }, { status: 400 });

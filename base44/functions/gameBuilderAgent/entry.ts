@@ -1,10 +1,14 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireProfile } from '../../shared/session.ts';
 
 // Proxies game_builder agent calls using service role (app uses custom PIN auth, not base44 auth).
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
+
+    const body = await req.json().catch(() => ({}));
     const { action } = body;
 
     if (action === 'create') {

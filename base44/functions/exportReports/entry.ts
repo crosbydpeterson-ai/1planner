@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
+import { requireAdmin } from '../../shared/session.ts';
 
 function asCsvRow(values) {
   return values.map((v) => {
@@ -13,6 +14,9 @@ function asCsvRow(values) {
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    // Student data exports are admin-only.
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
     const { report } = await req.json().catch(() => ({ report: null }));
 

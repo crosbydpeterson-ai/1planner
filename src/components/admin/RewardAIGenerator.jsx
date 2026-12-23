@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -54,7 +55,7 @@ export default function RewardAIGenerator() {
     if (!spinTheme.trim()) { toast.error('Enter a theme first'); return; }
     setSpinGenerating(true);
     try {
-      const res = await base44.functions.invoke('generateRewardConfig', {
+      const res = await callFunction('generateRewardConfig', {
         action: 'spin_wheel',
         theme: spinTheme.trim(),
         count: spinCount,
@@ -103,7 +104,7 @@ export default function RewardAIGenerator() {
     if (!dailyTheme.trim()) { toast.error('Enter a theme first'); return; }
     setDailyGenerating(true);
     try {
-      const res = await base44.functions.invoke('generateRewardConfig', {
+      const res = await callFunction('generateRewardConfig', {
         action: 'daily_track',
         theme: dailyTheme.trim(),
         scheduleType: dailySchedule,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { logAction } from '@/lib/actionLog';
+import { startSession, takeLoginNotice } from '@/lib/session';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -33,6 +34,10 @@ export default function Home() {
   const { authChecked, isAuthenticated, setSession } = useAuth();
 
   useEffect(() => {
+    // A session that expired mid-use drops the student here with a short note.
+    const notice = takeLoginNotice();
+    if (notice) setError(notice);
+
     // Check for referral code in URL and store it in localStorage to persist across redirects
     const urlParams = new URLSearchParams(window.location.search);
     const ref = urlParams.get('ref');
@@ -118,6 +123,16 @@ export default function Home() {
       // Check if user is locked
       if (profile.isLocked) {
         setError('Your account has been locked. Please contact an admin.');
+        setLoading(false);
+        return;
+      }
+
+      // Open the server session: the token it returns is what lets this device
+      // call the app's backend functions.
+      try {
+        await startSession({ profileId: profile.id, passcode: pin });
+      } catch (sessionError) {
+        setError(sessionError?.response?.data?.error || 'Incorrect PIN');
         setLoading(false);
         return;
       }
@@ -252,6 +267,7 @@ export default function Home() {
       const profile = await base44.entities.UserProfile.create({
         userId: uniqueId,
         username: username.trim().toLowerCase(),
+        pinHash: btoa(pin),
         mathTeacher,
         readingTeacher,
         grade,
@@ -264,6 +280,9 @@ export default function Home() {
         claimedSeasonRewards: [],
         completedAssignments: []
       });
+
+      // Open the server session for the new profile.
+      await startSession({ profileId: profile.id, passcode: pin });
 
       // Grant 2 Magic Eggs to new players
       await base44.entities.MagicEgg.bulkCreate([

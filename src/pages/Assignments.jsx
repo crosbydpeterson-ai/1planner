@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { trackAction } from '@/lib/analyticsTracking';
 import { logAction } from '@/lib/actionLog';
 import { useNavigate, Link } from 'react-router-dom';
@@ -378,7 +379,7 @@ export default function Assignments() {
 
        // Contribute to global event jar
       if (xpToAdd > 0) {
-        base44.functions.invoke('contributeGlobalXP', {
+        callFunction('contributeGlobalXP', {
           xpAmount: xpToAdd,
           userProfileId: profile.id
         }).catch(() => {}); // fire-and-forget

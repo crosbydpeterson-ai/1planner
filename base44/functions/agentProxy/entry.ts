@@ -1,9 +1,13 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.json();
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
+
+    const body = await req.json().catch(() => ({}));
     const { action, agent_name, conversation_id, metadata, message } = body;
 
     if (action === 'create_conversation') {

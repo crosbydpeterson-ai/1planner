@@ -1,12 +1,11 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { requireAdmin } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
-    const user = await base44.auth.me();
-    if (user?.role !== 'admin') {
-      return Response.json({ error: 'Forbidden: Admin access required' }, { status: 403 });
-    }
+    const auth = await requireAdmin(req, base44);
+    if (!auth.ok) return auth.response;
 
     // Get all custom pets
     const allPets = await base44.asServiceRole.entities.CustomPet.filter({});

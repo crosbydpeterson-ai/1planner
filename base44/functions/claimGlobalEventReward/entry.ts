@@ -1,14 +1,19 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.23';
+import { requireProfile } from '../../shared/session.ts';
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
+    const auth = await requireProfile(req, base44);
+    if (!auth.ok) return auth.response;
 
-    const { eventId, tierIndex, userProfileId } = await req.json();
+    const { eventId, tierIndex } = await req.json().catch(() => ({}));
 
-    if (!eventId || tierIndex === undefined || !userProfileId) {
+    if (!eventId || tierIndex === undefined) {
       return Response.json({ error: 'Missing parameters' }, { status: 400 });
     }
+    // A student may only claim for their own profile.
+    const userProfileId = auth.session.profileId;
 
     // Get event
     const events = await base44.asServiceRole.entities.GlobalEvent.filter({ id: eventId });

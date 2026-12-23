@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { callFunction } from '@/lib/session';
 import { logAction } from '@/lib/actionLog';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -212,7 +213,7 @@ export default function GlobalEventWidget({ profile, fullScreen = false }) {
     if (!event || !profile) return;
     setClaiming(tierIndex);
     try {
-      const { data } = await base44.functions.invoke('claimGlobalEventReward', {
+      const { data } = await callFunction('claimGlobalEventReward', {
         eventId: event.id,
         tierIndex,
         userProfileId: profile.id,
