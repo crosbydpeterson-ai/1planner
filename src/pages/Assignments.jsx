@@ -93,8 +93,9 @@ export default function Assignments() {
       // student is sent to the login screen, where one PIN tap gets them back in.
       console.error('Error loading profile:', e);
       endSessionAndNotify();
-      navigate(createPageUrl('Home'));
-      setLoading(false);
+      // A full load, so the app's remembered-session state resets too and the
+      // login screen is what the student lands on.
+      window.location.href = '/';
       return;
     }
     if (profiles.length === 0) {
