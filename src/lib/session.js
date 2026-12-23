@@ -53,6 +53,15 @@ const clientFor = (token) => {
   return cachedClient;
 };
 
+/** Leaves a short note for the login screen (read once by takeLoginNotice). */
+export const setLoginNotice = (message) => {
+  try {
+    sessionStorage.setItem(LOGIN_NOTICE_KEY, message);
+  } catch {
+    // storage unavailable
+  }
+};
+
 // An expired or refused session drops the student on the normal login screen
 // with a short message — never a blank screen.
 const handleUnauthorized = () => {
@@ -64,13 +73,7 @@ const handleUnauthorized = () => {
     }
   })();
   clearSession();
-  if (hadProfile) {
-    try {
-      sessionStorage.setItem(LOGIN_NOTICE_KEY, 'Please log in again.');
-    } catch {
-      // storage unavailable
-    }
-  }
+  if (hadProfile) setLoginNotice('Please sign in again.');
   if (typeof window !== 'undefined' && window.location.pathname !== '/') {
     window.location.href = '/';
   }
