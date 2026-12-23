@@ -59,12 +59,17 @@ Deno.serve(async (req) => {
 
     // Rolling 24-hour cap: one usage record per answered message, counted back
     // from now. Over the cap the AI is not called at all.
-    const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const used = await base44.asServiceRole.entities.AgentUsage.count({
+    const since = Date.now() - 24 * 60 * 60 * 1000;
+    const usageRows = await base44.asServiceRole.entities.AgentUsage.filter({
       userId: OWNER_PROFILE_ID,
       agentName: AGENT_NAME,
-      lastMessageAt: { $gte: since },
     });
+    const usage = Array.isArray(usageRows) ? usageRows : usageRows?.items || [];
+    const used = usage.filter((row) => {
+      const stamp = row?.lastMessageAt || row?.created_date;
+      const at = stamp ? new Date(stamp).getTime() : 0;
+      return at > 0 && at >= since;
+    }).length;
 
     if (used >= DAILY_LIMIT) {
       return Response.json({
