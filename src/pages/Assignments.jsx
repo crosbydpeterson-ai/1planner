@@ -8,6 +8,7 @@ import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchProfileWithRetry } from '@/lib/profileLoader';
 import { assignmentMatchesGrade, normalizeGrade } from '@/lib/grades';
+import { isTutorialAssignment } from '@/lib/tutorialAssignments';
 import LoadErrorCard from '@/components/common/LoadErrorCard';
 import { ClipboardList, ArrowLeft, CheckCircle, Plus, AlertTriangle, Gift, FileText, Upload, X, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -131,6 +132,8 @@ export default function Assignments() {
       // Filter out expired assignments and delete them
       const expiredIds = [];
       const visible = allAssignments.filter(a => {
+        // The tutorial's practice quest is never a real quest.
+        if (isTutorialAssignment(a)) return false;
         // Check if past due date
         if (a.dueDate && a.dueDate < today) {
           expiredIds.push(a.id);

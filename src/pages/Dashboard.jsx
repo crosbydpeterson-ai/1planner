@@ -8,6 +8,7 @@ import { LogOut, Settings, Ticket, Wand2, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PETS, getPetTheme } from '@/components/quest/PetCatalog';
 import { assignmentMatchesGrade, normalizeGrade } from '@/lib/grades';
+import { isTutorialAssignment, TUTORIAL_SUBJECT, TUTORIAL_TITLE } from '@/lib/tutorialAssignments';
 import BrandLogo from '@/components/branding/BrandLogo';
 
 // Widget components
@@ -138,6 +139,8 @@ export default function Dashboard() {
         assignmentLoadFailed = true;
       }
       let visible = assignments.filter((a) => {
+        // The tutorial's practice quest is never a real quest.
+        if (isTutorialAssignment(a)) return false;
         // Only this student's grade, plus schoolwork shared with both grades.
         if (!assignmentMatchesGrade(a, p.grade)) return false;
         if (a.target === 'everyone' || a.subject === 'everyone') return true;
@@ -159,12 +162,12 @@ export default function Dashboard() {
       // Create tutorial assignment if user hasn't completed tutorial — non-critical
       if (!p.tutorialCompleted) {
         try {
-          const tutorialExists = assignments.find((a) => a.title === '📚 Practice Assignment (Tutorial)' && a.target === p.userId);
+          const tutorialExists = assignments.find((a) => isTutorialAssignment(a) && a.target === p.userId);
           if (!tutorialExists) {
             await base44.entities.Assignment.create({
-              title: '📚 Practice Assignment (Tutorial)',
+              title: TUTORIAL_TITLE,
               description: 'This is a practice assignment to help you learn! Complete it to earn 50 XP.',
-              subject: 'everyone',
+              subject: TUTORIAL_SUBJECT,
               target: p.userId,
               grade: normalizeGrade(p.grade),
               xpReward: 50,
