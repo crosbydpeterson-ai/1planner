@@ -97,6 +97,14 @@ export async function callFunction(name, payload = {}) {
   }
 }
 
+/**
+ * Invokes a function with the session token but without the global 401
+ * handling, for callers that show the refusal themselves.
+ */
+export async function invokeSession(name, payload = {}) {
+  return clientFor(getSessionToken()).functions.invoke(name, payload);
+}
+
 /** Starts (or refreshes) the 12-hour session and stores its token. */
 export async function startSession(credentials) {
   // A login attempt (PIN or card) answers 401 when the credential is refused,

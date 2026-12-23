@@ -21,6 +21,7 @@ import { useTeachers } from '@/hooks/useTeachers';
 import TeacherReselectDialog from '@/components/teacher/TeacherReselectDialog';
 import MusicPlayerBar from '@/components/music/MusicPlayerBar';
 import QuickHelpLauncher from '@/components/helper/QuickHelpLauncher';
+import CyrusAssistant, { CYRUS_PROFILE_ID } from '@/components/assistant/CyrusAssistant';
 import { TutorialProvider } from '@/components/tutorial/TutorialContext';
 import TutorialTour from '@/components/tutorial/TutorialTour';
 import { teachersForGrade } from '@/lib/grades';
@@ -317,6 +318,7 @@ export default function Layout({ children, currentPageName }) {
           buttons (sign out, settings) are never underneath it. */}
       <div className={showCornerCluster ? 'pt-14' : ''}>{children}</div>
       {!hideNav && currentPageName !== 'CommunityWall' && currentPageName !== 'community' && <ChatbotWidget />}
+      {currentProfile?.id === CYRUS_PROFILE_ID && <CyrusAssistant />}
       {/* The player keeps its media mounted on every page so playback survives
           navigation; only the visible bar is hidden where there is no room. */}
       {currentProfile && <MusicPlayerBar profile={currentProfile} hideUI={hideNav} />}
