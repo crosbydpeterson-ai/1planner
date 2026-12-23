@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { base44 } from '@/api/base44Client';
-import { callFunction } from '@/lib/session';
+import { callFunction, setLoginNotice } from '@/lib/session';
 import { trackAction } from '@/lib/analyticsTracking';
 import { logAction } from '@/lib/actionLog';
 import { useNavigate, Link } from 'react-router-dom';
@@ -82,24 +82,36 @@ export default function Assignments() {
       return;
     }
 
+    // The profile is the one read this page cannot work without. When it fails
+    // (lost session, no connection) the student is sent to the login screen with
+    // a note instead of being shown a blank error page.
+    let profiles = [];
     try {
-      const profiles = await fetchProfileWithRetry(profileId);
-      if (profiles.length === 0) {
-        navigate(createPageUrl('Home'));
-        setLoading(false);
-        return;
-      }
+      profiles = await fetchProfileWithRetry(profileId);
+    } catch (e) {
+      console.error('Error loading profile:', e);
+      setLoginNotice('Please sign in again.');
+      navigate(createPageUrl('Home'));
+      setLoading(false);
+      return;
+    }
+    if (profiles.length === 0) {
+      navigate(createPageUrl('Home'));
+      setLoading(false);
+      return;
+    }
 
+    try {
       const p = profiles[0];
       setProfile(p);
 
       // Load daily rewards config
-      const settings = await base44.entities.AppSetting.list();
+      const settings = await base44.entities.AppSetting.list().catch(() => []);
       const dr = settings.find(s => s.key === 'daily_rewards_config');
       setDailyConfig(dr ? dr.value : null);
 
       // Load or init progress
-      const progList = await base44.entities.DailyRewardProgress.filter({ userProfileId: p.id });
+      const progList = await base44.entities.DailyRewardProgress.filter({ userProfileId: p.id }).catch(() => []);
       if (progList.length > 0) {
         setDailyProgress(progList[0]);
       }
@@ -110,7 +122,7 @@ export default function Assignments() {
       }
 
       // Load all assignments (approved by default now)
-      const allAssignments = await base44.entities.Assignment.list('-created_date');
+      const allAssignments = await base44.entities.Assignment.list('-created_date').catch(() => []);
       const today = new Date().toISOString().split('T')[0];
       
       // Filter out expired assignments and delete them
@@ -143,11 +155,13 @@ export default function Assignments() {
       setAssignments(visible);
 
       // Build creator map from all users
+      // These extras decorate the page; a failed read here must never stop the
+      // quest list from showing.
       const [allUsers, allLootEggs, assignmentSettings, pets] = await Promise.all([
-        base44.entities.UserProfile.list(),
-        base44.entities.LootEgg.list('-created_date'),
-        base44.entities.AppSetting.list(),
-        base44.entities.CustomPet.list()
+        base44.entities.UserProfile.list().catch(() => []),
+        base44.entities.LootEgg.list('-created_date').catch(() => []),
+        base44.entities.AppSetting.list().catch(() => []),
+        base44.entities.CustomPet.list().catch(() => [])
       ]);
       setCustomPets(pets);
       const cMap = {};
@@ -163,8 +177,8 @@ export default function Assignments() {
 
       // Load Super Assignments for this user
       const [allSuper, userResponses] = await Promise.all([
-        base44.entities.SuperAssignment.list('-created_date'),
-        base44.entities.SuperAssignmentResponse.filter({ userProfileId: p.id })
+        base44.entities.SuperAssignment.list('-created_date').catch(() => []),
+        base44.entities.SuperAssignmentResponse.filter({ userProfileId: p.id }).catch(() => [])
       ]);
       const now = new Date();
       const visibleSuper = allSuper.filter((sa) => {
