@@ -14,12 +14,12 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
   const isEmpty = currentXP === 0;
 
   return (
-    <section className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+    <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
       <EventJar percent={percent} />
 
       <div className="mt-6 flex items-end justify-center gap-2">
-        <span className="text-4xl font-black leading-none text-white">{currentXP.toLocaleString()}</span>
-        <span className="pb-1 text-sm font-medium text-white/60">/ {goal.toLocaleString()} XP</span>
+        <span className="text-4xl font-black leading-none text-slate-900">{currentXP.toLocaleString()}</span>
+        <span className="pb-1 text-sm font-medium text-slate-500">/ {goal.toLocaleString()} XP</span>
       </div>
 
       <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-white/10">
@@ -31,12 +31,12 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
         />
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-        <span className="text-white/60">Filled {percent.toFixed(1)}%</span>
-        <span className="text-white/60">{remaining.toLocaleString()} XP remaining</span>
+        <span className="text-slate-500">Filled {percent.toFixed(1)}%</span>
+        <span className="text-slate-500">{remaining.toLocaleString()} XP remaining</span>
       </div>
 
       <div className="mt-6 text-center">
-        <p className="mx-auto max-w-sm text-sm leading-relaxed text-white/70">
+        <p className="mx-auto max-w-sm text-sm leading-relaxed text-slate-600">
           {isEmpty
             ? 'Nobody has filled the jar yet. Finish a quest to drop in the first XP.'
             : 'Every tier that unlocks pays everyone who helped.'}
@@ -44,7 +44,7 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
         {isEmpty && (
           <Button
             asChild
-            className="mt-4 min-h-11 rounded-xl border border-white/25 bg-white/15 px-5 text-sm font-semibold text-white shadow-lg shadow-black/20 backdrop-blur-md hover:bg-white/25"
+            className="mt-4 min-h-11 rounded-xl border border-slate-200 bg-white/70 px-5 text-sm font-semibold text-slate-900 shadow-lg shadow-black/20 backdrop-blur-md hover:bg-white/70"
           >
             <Link to={createPageUrl('Assignments')}>
               Go to Quests

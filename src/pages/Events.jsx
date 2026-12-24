@@ -29,9 +29,9 @@ export default function Events() {
 
   if (loading || lockState.loading) {
     return (
-      <div className="relative min-h-screen">
+      <div className="dashboard-glass relative min-h-screen">
         <div className="flex min-h-screen items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-white/60" />
+          <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
         </div>
       </div>
     );
@@ -40,11 +40,11 @@ export default function Events() {
   if (lockState.isLocked) return <LockedOverlay featureLabel="Events" message={lockState.message} lockPageConfig={lockState.lockPageConfig} featureKey="events" />;
 
   return (
-    <div className="relative min-h-screen pb-28">
+    <div className="dashboard-glass relative min-h-screen pb-28">
       <div className="px-4">
         <CommunityEventPanel profile={profile} />
         {!profile && (
-          <p className="py-6 text-center text-sm text-white/60">Log in to participate in events.</p>
+          <p className="py-6 text-center text-sm text-slate-500">Log in to participate in events.</p>
         )}
         {profile && <EventManager profile={profile} />}
       </div>

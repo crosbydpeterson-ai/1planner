@@ -7,7 +7,7 @@ import { CalendarRange, Clock, Loader2, Sparkles, Target } from 'lucide-react';
 import EventProgressCard from './EventProgressCard';
 import EventTierTrack from './EventTierTrack';
 
-const CHIP = 'inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm text-white/80 backdrop-blur-md';
+const CHIP = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 py-1.5 text-sm text-slate-600 backdrop-blur-md';
 
 const formatShortDate = (value) => {
   if (!value) return null;
@@ -95,7 +95,7 @@ export default function CommunityEventPanel({ profile }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-6 w-6 animate-spin text-white/60" />
+        <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
       </div>
     );
   }
@@ -115,36 +115,36 @@ export default function CommunityEventPanel({ profile }) {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Hero */}
-      <section className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
-        <div className="flex items-center gap-2 text-white/60">
+      <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+        <div className="flex items-center gap-2 text-slate-500">
           <Sparkles className="h-4 w-4" />
           <span className="text-sm font-semibold uppercase tracking-[0.18em]">Community Event</span>
         </div>
 
-        <h1 className="mt-2 text-3xl font-black leading-tight text-white sm:text-4xl">{event.name}</h1>
+        <h1 className="mt-2 text-3xl font-black leading-tight text-slate-900 sm:text-4xl">{event.name}</h1>
 
         {event.description && (
-          <p className="mt-2 max-w-prose text-sm leading-relaxed text-white/70 sm:text-base">{event.description}</p>
+          <p className="mt-2 max-w-prose text-sm leading-relaxed text-slate-600 sm:text-base">{event.description}</p>
         )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {dateRange && (
             <span className={CHIP}>
-              <CalendarRange className="h-4 w-4 text-white/60" />
+              <CalendarRange className="h-4 w-4 text-slate-500" />
               {dateRange}
             </span>
           )}
           {daysLabel && (
             <span className={CHIP}>
-              <Clock className="h-4 w-4 text-white/60" />
+              <Clock className="h-4 w-4 text-slate-500" />
               {daysLabel}
             </span>
           )}
           {goal > 0 && (
             <span className={CHIP}>
-              <Target className="h-4 w-4 text-white/60" />
+              <Target className="h-4 w-4 text-slate-500" />
               Team goal
-              <span className="font-semibold text-white">{goal.toLocaleString()} XP</span>
+              <span className="font-semibold text-slate-900">{goal.toLocaleString()} XP</span>
             </span>
           )}
         </div>

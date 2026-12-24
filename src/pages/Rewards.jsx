@@ -206,7 +206,7 @@ export default function Rewards() {
 
   if (loading) {
     return (
-      <div className="rewards-glass relative min-h-screen">
+      <div className="rewards-glass dashboard-glass relative min-h-screen">
         <div className="relative min-h-screen flex items-center justify-center">
           <div className="animate-spin w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full" />
         </div>
@@ -282,7 +282,7 @@ export default function Rewards() {
   ];
 
   return (
-    <div className="rewards-glass relative min-h-screen">
+    <div className="rewards-glass dashboard-glass relative min-h-screen">
       <div className="relative w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
         {/* Header */}
         <motion.div
@@ -291,15 +291,15 @@ export default function Rewards() {
           className="flex items-center gap-4 mb-6"
         >
           <Link to={createPageUrl('Dashboard')} aria-label="Back to dashboard">
-            <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl text-white hover:bg-white/10 hover:text-white">
+            <Button variant="ghost" size="icon" className="h-11 w-11 rounded-xl text-slate-900 hover:bg-white/70 hover:text-slate-700">
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
           <div className="flex items-center gap-3">
             <GlassIcon icon={Gift} color="purple" />
             <div>
-              <h1 className="text-2xl font-bold text-white">Collection</h1>
-              <p className="text-sm text-white/70">Your pets, themes & cosmetics</p>
+              <h1 className="text-2xl font-bold text-slate-900">Collection</h1>
+              <p className="text-sm text-slate-600">Your pets, themes & cosmetics</p>
             </div>
           </div>
         </motion.div>
@@ -309,19 +309,19 @@ export default function Rewards() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="rounded-2xl border border-white/15 bg-white/10 p-5 mb-6 shadow-xl shadow-black/20 backdrop-blur-xl"
+          className="rounded-2xl border border-slate-200 bg-white/70 p-5 mb-6 shadow-xl shadow-black/20 backdrop-blur-xl"
         >
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-white/70">Your XP</p>
-              <p className="text-3xl font-bold text-white flex items-center gap-2">
+              <p className="text-sm text-slate-600">Your XP</p>
+              <p className="text-3xl font-bold text-slate-900 flex items-center gap-2">
                 <Zap className="w-6 h-6 text-amber-300" />
                 {userXp.toLocaleString()}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-white/70">Pets Collected</p>
-              <p className="text-xl font-bold text-white">{unlockedPetIds.length} / {allPets.length}</p>
+              <p className="text-sm text-slate-600">Pets Collected</p>
+              <p className="text-xl font-bold text-slate-900">{unlockedPetIds.length} / {allPets.length}</p>
             </div>
           </div>
         </motion.div>
@@ -336,20 +336,20 @@ export default function Rewards() {
           if (v === 'daily') np.set('tab', 'daily'); else np.delete('tab');
           setSearchParams(np, { replace: true });
         }}>
-          <TabsList className="h-auto rounded-2xl border border-white/15 bg-white/10 p-1.5 mb-6 w-full grid grid-cols-4 gap-1 backdrop-blur-xl">
-            <TabsTrigger value="daily" className="min-h-11 rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-white/25 data-[state=active]:text-white hover:bg-white/10">
+          <TabsList className="h-auto rounded-2xl border border-slate-200 bg-white/70 p-1.5 mb-6 w-full grid grid-cols-4 gap-1 backdrop-blur-xl">
+            <TabsTrigger value="daily" className="min-h-11 rounded-xl text-sm font-semibold text-slate-600 data-[state=active]:bg-white/25 data-[state=active]:text-slate-900 hover:bg-white/70">
               <Gift className="w-4 h-4 mr-1" />
               Daily
             </TabsTrigger>
-            <TabsTrigger value="pets" className="min-h-11 rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-white/25 data-[state=active]:text-white hover:bg-white/10">
+            <TabsTrigger value="pets" className="min-h-11 rounded-xl text-sm font-semibold text-slate-600 data-[state=active]:bg-white/25 data-[state=active]:text-slate-900 hover:bg-white/70">
               <Star className="w-4 h-4 mr-1" />
               Pets
             </TabsTrigger>
-            <TabsTrigger value="themes" className="min-h-11 rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-white/25 data-[state=active]:text-white hover:bg-white/10">
+            <TabsTrigger value="themes" className="min-h-11 rounded-xl text-sm font-semibold text-slate-600 data-[state=active]:bg-white/25 data-[state=active]:text-slate-900 hover:bg-white/70">
               <Palette className="w-4 h-4 mr-1" />
               Themes
             </TabsTrigger>
-            <TabsTrigger value="cosmetics" className="min-h-11 rounded-xl text-sm font-semibold text-white/70 data-[state=active]:bg-white/25 data-[state=active]:text-white hover:bg-white/10">
+            <TabsTrigger value="cosmetics" className="min-h-11 rounded-xl text-sm font-semibold text-slate-600 data-[state=active]:bg-white/25 data-[state=active]:text-slate-900 hover:bg-white/70">
               <Sparkles className="w-4 h-4 mr-1" />
               Cosmetics
             </TabsTrigger>
@@ -366,8 +366,8 @@ export default function Rewards() {
                 onProgressUpdate={setDailyProgress}
               />
             ) : (
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-6 text-center text-white/70 backdrop-blur-xl">
-                <Gift className="w-10 h-10 mx-auto mb-2 text-white/40" />
+              <div className="rounded-2xl border border-slate-200 bg-white/70 p-6 text-center text-slate-600 backdrop-blur-xl">
+                <Gift className="w-10 h-10 mx-auto mb-2 text-slate-400" />
                 <p>Daily rewards are not configured.</p>
               </div>
             )}
@@ -384,7 +384,7 @@ export default function Rewards() {
               >
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles className="w-5 h-5 text-amber-300" />
-                  <h2 className="font-bold text-white">Magic Eggs</h2>
+                  <h2 className="font-bold text-slate-900">Magic Eggs</h2>
                   <span className="text-sm bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2.5 py-0.5 rounded-full">{magicEggs.length} available</span>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -404,10 +404,10 @@ export default function Rewards() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative rounded-2xl p-4 mb-6 overflow-hidden bg-white/10 backdrop-blur-xl border border-white/15"
+              className="relative rounded-2xl p-4 mb-6 overflow-hidden bg-white/70 backdrop-blur-xl border border-slate-200"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
-              <p className="text-sm text-white/80 relative z-10">
+              <p className="text-sm text-slate-800 relative z-10">
                 <Star className="w-4 h-4 inline mr-1 text-amber-500" />
                 Complete assignments to earn <strong>25 XP</strong> and a <strong>random pet</strong>! 
                 Each pet has its own <strong>exclusive theme</strong> that activates when equipped.
@@ -416,8 +416,8 @@ export default function Rewards() {
 
             {/* Pet Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-              <input value={petSearch} onChange={(e) => setPetSearch(e.target.value)} placeholder="Search pets..." className="w-full pl-9 pr-4 py-2.5 min-h-11 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 text-white placeholder-white/40 text-sm focus:outline-none focus:ring-2 focus:ring-white/40" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <input value={petSearch} onChange={(e) => setPetSearch(e.target.value)} placeholder="Search pets..." className="w-full pl-9 pr-4 py-2.5 min-h-11 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-white/40" />
             </div>
 
             {/* Pet Grid */}
@@ -444,8 +444,8 @@ export default function Rewards() {
                       ${isEquipped 
                         ? 'bg-amber-400/20 backdrop-blur-xl border border-amber-300/40 shadow-lg scale-[1.02]' 
                         : isUnlocked 
-                          ? 'bg-white/10 backdrop-blur-xl border border-white/15 hover:bg-white/15 hover:shadow-md' 
-                          : 'bg-white/5 backdrop-blur-xl border border-white/10 opacity-60 cursor-not-allowed'
+                          ? 'bg-white/70 backdrop-blur-xl border border-slate-200 hover:bg-white/70 hover:shadow-md' 
+                          : 'bg-white/5 backdrop-blur-xl border border-slate-200 opacity-60 cursor-not-allowed'
                       }
                     `}
                   >
@@ -459,7 +459,7 @@ export default function Rewards() {
                     
                     {!isUnlocked && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-2xl z-20">
-                        <Lock className="w-8 h-8 text-white/70" />
+                        <Lock className="w-8 h-8 text-slate-600" />
                       </div>
                     )}
                     
@@ -471,7 +471,7 @@ export default function Rewards() {
                       )}
                     </div>
                     
-                    <h3 className="font-bold text-white text-center text-sm mb-1 relative z-10">{pet.name}</h3>
+                    <h3 className="font-bold text-slate-900 text-center text-sm mb-1 relative z-10">{pet.name}</h3>
                     
                     <div className={`text-sm text-center px-2 py-1 rounded-full ${rarityStyle.bg} ${rarityStyle.text} capitalize mb-2 relative z-10`}>
                       {pet.rarity}
@@ -492,7 +492,7 @@ export default function Rewards() {
                       />
                     </div>
                     
-                    <p className="text-sm text-white/60 text-center line-clamp-2 relative z-10">{pet.description}</p>
+                    <p className="text-sm text-slate-500 text-center line-clamp-2 relative z-10">{pet.description}</p>
                   </motion.div>
                 );
               })}
@@ -504,10 +504,10 @@ export default function Rewards() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="relative rounded-2xl p-4 mb-6 overflow-hidden bg-white/10 backdrop-blur-xl border border-white/15"
+              className="relative rounded-2xl p-4 mb-6 overflow-hidden bg-white/70 backdrop-blur-xl border border-slate-200"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />
-              <p className="text-sm text-white/80 relative z-10">
+              <p className="text-sm text-slate-800 relative z-10">
                 <Palette className="w-4 h-4 inline mr-1 text-indigo-500" />
                 Equip a <strong>standalone theme</strong> to customize your app colors — it takes over from your pet's theme.
               </p>
@@ -515,8 +515,8 @@ export default function Rewards() {
 
             {/* Theme Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
-              <input value={themeSearch} onChange={(e) => setThemeSearch(e.target.value)} placeholder="Search themes..." className="w-full pl-9 pr-4 py-2.5 min-h-11 rounded-xl bg-white/10 backdrop-blur-sm border border-white/15 text-white placeholder-white/40 text-sm focus:outline-none focus:ring-2 focus:ring-white/40" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
+              <input value={themeSearch} onChange={(e) => setThemeSearch(e.target.value)} placeholder="Search themes..." className="w-full pl-9 pr-4 py-2.5 min-h-11 rounded-xl bg-white/70 backdrop-blur-sm border border-slate-200 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-white/40" />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -541,8 +541,8 @@ export default function Rewards() {
                       ${isEquipped 
                         ? 'bg-indigo-400/20 backdrop-blur-xl border border-indigo-300/40 shadow-lg scale-[1.02]' 
                         : isUnlocked 
-                          ? 'bg-white/10 backdrop-blur-xl border border-white/15 hover:bg-white/15 hover:shadow-md' 
-                          : 'bg-white/5 backdrop-blur-xl border border-white/10 opacity-60 cursor-not-allowed'
+                          ? 'bg-white/70 backdrop-blur-xl border border-slate-200 hover:bg-white/70 hover:shadow-md' 
+                          : 'bg-white/5 backdrop-blur-xl border border-slate-200 opacity-60 cursor-not-allowed'
                       }
                     `}
                   >
@@ -556,7 +556,7 @@ export default function Rewards() {
                     
                     {!isUnlocked && (
                       <div className="absolute inset-0 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-2xl z-20">
-                        <Lock className="w-8 h-8 text-white/70" />
+                        <Lock className="w-8 h-8 text-slate-600" />
                       </div>
                     )}
                     
@@ -568,18 +568,18 @@ export default function Rewards() {
                       </div>
                       <div className="flex justify-center gap-1 mt-1">
                         <div className="w-6 h-6 rounded-full shadow-lg ring-1 ring-white/30" style={colorStyle(theme.accent || '#f59e0b')} />
-                        <div className="w-6 h-6 rounded-full shadow-lg ring-1 ring-white/30 border border-white/40" style={colorStyle(theme.bg || '#f8fafc')} />
+                        <div className="w-6 h-6 rounded-full shadow-lg ring-1 ring-white/30 border border-slate-200" style={colorStyle(theme.bg || '#f8fafc')} />
                       </div>
                     </div>
                     
-                    <h3 className="font-bold text-white text-center text-sm mb-1 relative z-10">{theme.name}</h3>
+                    <h3 className="font-bold text-slate-900 text-center text-sm mb-1 relative z-10">{theme.name}</h3>
                     
                     <div className={`text-sm text-center px-2 py-1 rounded-full ${rarityStyle.bg} ${rarityStyle.text} capitalize mb-2 relative z-10`}>
                       {theme.rarity}
                     </div>
                     
                     {theme.description && (
-                      <p className="text-sm text-white/60 text-center line-clamp-2 relative z-10">{theme.description}</p>
+                      <p className="text-sm text-slate-500 text-center line-clamp-2 relative z-10">{theme.description}</p>
                     )}
                   </motion.div>
                 );
@@ -593,10 +593,10 @@ export default function Rewards() {
              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
                <div className="flex items-center gap-2 mb-3">
                  <Sparkles className="w-5 h-5 text-purple-300" />
-                 <h2 className="font-bold text-white">Booth Skins</h2>
+                 <h2 className="font-bold text-slate-900">Booth Skins</h2>
                </div>
                {!(profile.unlockedBoothSkins || []).length ? (
-                 <div className="text-white/60 text-sm">No booth skins unlocked yet.</div>
+                 <div className="text-slate-500 text-sm">No booth skins unlocked yet.</div>
                ) : (
                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                    {(profile.unlockedBoothSkins || []).map((sid) => {
@@ -604,11 +604,11 @@ export default function Rewards() {
                      const isEquipped = profile.equippedBoothSkinId === sid;
                      if (!skin) return null;
                      return (
-                       <div key={sid} onClick={() => toggleBoothSkin(sid)} className={`relative rounded-2xl p-2 cursor-pointer border ${isEquipped ? 'border-purple-300/60' : 'border-white/15'} bg-white/10 backdrop-blur-xl`}>
+                       <div key={sid} onClick={() => toggleBoothSkin(sid)} className={`relative rounded-2xl p-2 cursor-pointer border ${isEquipped ? 'border-purple-300/60' : 'border-slate-200'} bg-white/70 backdrop-blur-xl`}>
                          <div className="aspect-[2/1] w-full rounded-lg overflow-hidden">
                            <img src={skin.imageUrl} alt={skin.name} className="w-full h-full object-cover" />
                          </div>
-                         <div className="mt-2 text-sm text-white text-center font-medium">{skin.name}</div>
+                         <div className="mt-2 text-sm text-slate-900 text-center font-medium">{skin.name}</div>
                          {isEquipped && <div className="absolute -top-2 -right-2 w-6 h-6 bg-purple-500 text-white rounded-full flex items-center justify-center"><Check className="w-4 h-4" /></div>}
                        </div>
                      );
@@ -625,7 +625,7 @@ export default function Rewards() {
               >
                 <div className="flex items-center gap-2 mb-3">
                   <Award className="w-5 h-5 text-purple-300" />
-                  <h2 className="font-bold text-white">Your Titles</h2>
+                  <h2 className="font-bold text-slate-900">Your Titles</h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {unlockedTitles.map((title) => {
@@ -640,7 +640,7 @@ export default function Rewards() {
                           px-4 py-2 rounded-xl font-semibold text-sm transition-all
                           ${isEquipped 
                             ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-lg' 
-                            : 'bg-white/10 backdrop-blur-xl border border-white/15 text-white hover:bg-white/20'
+                            : 'bg-white/70 backdrop-blur-xl border border-slate-200 text-slate-900 hover:bg-white/70'
                           }
                         `}
                       >
@@ -651,7 +651,7 @@ export default function Rewards() {
                   })}
                 </div>
                 {profile.equippedTitle && (
-                  <p className="text-sm text-white/60 mt-2">
+                  <p className="text-sm text-slate-500 mt-2">
                     Your title "{profile.equippedTitle}" is shown on the leaderboard!
                   </p>
                 )}
@@ -667,7 +667,7 @@ export default function Rewards() {
               >
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles className="w-5 h-5 text-pink-300" />
-                  <h2 className="font-bold text-white">Pet Cosmetics</h2>
+                  <h2 className="font-bold text-slate-900">Pet Cosmetics</h2>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {petCosmetics.filter(c => unlockedCosmeticIds.includes(c.id)).map((cosmetic, index) => {
@@ -685,7 +685,7 @@ export default function Rewards() {
                           relative rounded-2xl p-4 transition-all cursor-pointer overflow-hidden
                           ${isEquipped 
                             ? 'bg-pink-400/20 backdrop-blur-xl border border-pink-300/40 shadow-lg scale-[1.02]' 
-                            : 'bg-white/10 backdrop-blur-xl border border-white/15 hover:bg-white/15 hover:shadow-md'
+                            : 'bg-white/70 backdrop-blur-xl border border-slate-200 hover:bg-white/70 hover:shadow-md'
                           }
                         `}
                       >
@@ -703,14 +703,14 @@ export default function Rewards() {
                           )}
                         </div>
                         
-                        <h3 className="font-bold text-white text-center text-sm mb-1 relative z-10">{cosmetic.name}</h3>
+                        <h3 className="font-bold text-slate-900 text-center text-sm mb-1 relative z-10">{cosmetic.name}</h3>
                         
                         <div className={`text-sm text-center px-2 py-1 rounded-full ${rarityStyle.bg} ${rarityStyle.text} capitalize mb-1 relative z-10`}>
                           {cosmetic.cosmeticType}
                         </div>
                         
                         {cosmetic.description && (
-                          <p className="text-sm text-white/60 text-center line-clamp-2 relative z-10">{cosmetic.description}</p>
+                          <p className="text-sm text-slate-500 text-center line-clamp-2 relative z-10">{cosmetic.description}</p>
                         )}
                       </motion.div>
                     );
@@ -720,7 +720,7 @@ export default function Rewards() {
             )}
 
             {unlockedTitles.length === 0 && unlockedCosmeticIds.length === 0 && (
-              <div className="text-center py-12 text-white/60">
+              <div className="text-center py-12 text-slate-500">
                 <Sparkles className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p>No cosmetics or titles unlocked yet</p>
                 <p className="text-sm">Check the shop for exclusive items!</p>

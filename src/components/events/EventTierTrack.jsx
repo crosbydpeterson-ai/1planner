@@ -13,8 +13,8 @@ export default function EventTierTrack({ tiers, currentXP, claimedIndexes, claim
   if (!tiers.length) return null;
 
   return (
-    <section className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
-      <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/60">Reward Tiers</h2>
+    <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+      <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Reward Tiers</h2>
 
       <div className="mt-4 flex flex-col sm:flex-row sm:gap-3">
         {tiers.map((tier, i) => {
@@ -30,8 +30,8 @@ export default function EventTierTrack({ tiers, currentXP, claimedIndexes, claim
                 className={cn(
                   'flex-1 rounded-2xl border p-4 backdrop-blur-md transition-colors',
                   unlocked
-                    ? 'border-amber-300/60 bg-amber-300/10 shadow-lg shadow-amber-500/10'
-                    : 'border-white/10 bg-white/5 opacity-60'
+                    ? 'border-amber-200 bg-amber-100 shadow-lg shadow-amber-500/10'
+                    : 'border-slate-200 bg-white/40 opacity-60'
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -39,24 +39,24 @@ export default function EventTierTrack({ tiers, currentXP, claimedIndexes, claim
                     className={cn(
                       'flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sm font-bold',
                       unlocked
-                        ? 'border-amber-300/70 bg-amber-300/20 text-amber-100'
-                        : 'border-white/20 bg-white/10 text-white/70'
+                        ? 'border-amber-200 bg-amber-100 text-amber-700'
+                        : 'border-slate-200 bg-white/70 text-slate-600'
                     )}
                   >
                     {tier.xpThreshold.toLocaleString()}
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                      <RewardIcon className={cn('h-4 w-4 shrink-0', unlocked ? 'text-amber-200' : 'text-white/60')} />
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                      <RewardIcon className={cn('h-4 w-4 shrink-0', unlocked ? 'text-amber-700' : 'text-slate-500')} />
                       <span className="truncate">{tier.rewardName}</span>
                     </p>
                     <span
                       className={cn(
                         'mt-2 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-sm font-medium',
                         unlocked
-                          ? 'border-amber-300/40 bg-amber-300/15 text-amber-100'
-                          : 'border-white/15 bg-white/10 text-white/70'
+                          ? 'border-amber-200 bg-amber-100 text-amber-700'
+                          : 'border-slate-200 bg-white/70 text-slate-600'
                       )}
                     >
                       {unlocked ? (
@@ -76,7 +76,7 @@ export default function EventTierTrack({ tiers, currentXP, claimedIndexes, claim
                     size="sm"
                     onClick={() => onClaim(i)}
                     disabled={claiming === i}
-                    className="mt-3 min-h-11 w-full rounded-xl border border-white/25 bg-white/15 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/25"
+                    className="mt-3 min-h-11 w-full rounded-xl border border-slate-200 bg-white/70 text-sm font-semibold text-slate-900 backdrop-blur-md hover:bg-white/70"
                   >
                     {claiming === i ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><Gift className="h-4 w-4" /> Claim</>)}
                   </Button>
