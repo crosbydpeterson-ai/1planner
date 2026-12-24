@@ -42,6 +42,8 @@ import CollectionWishlistWidget from '@/components/dashboard/widgets/CollectionW
 import RedeemCodeDialog from '@/components/redeem/RedeemCodeDialog';
 import { dismissRedeemWidget, isRedeemWidgetDismissed } from '@/lib/redeemWidgetDismissal';
 import { invalidateProfile } from '@/lib/dataCache';
+import { fetchProfileWithRetry, withRetry } from '@/lib/profileLoader';
+import DarkGlassBackdrop from '@/components/theme/DarkGlassBackdrop';
 import { useAuth } from '@/lib/AuthContext';
 import { isLogoutRestricted } from '@/lib/logoutRestriction';
 import LogoutCodeDialog from '@/components/auth/LogoutCodeDialog';
@@ -94,18 +96,9 @@ export default function Dashboard() {
 
     setLoadError(false);
     try {
-      // Retry the critical profile fetch a couple times to ride out transient
-      // rate-limits instead of immediately showing the error screen.
-      let profiles = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-          profiles = await base44.entities.UserProfile.filter({ id: profileId });
-          break;
-        } catch (err) {
-          if (attempt === 2) throw err;
-          await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
-        }
-      }
+      // Same cached, rate-limit-aware read the other pages use, so a transient
+      // limit on the first load backs off and retries instead of failing.
+      const profiles = await fetchProfileWithRetry(profileId);
       if (profiles.length === 0) {
         // Session points to a deleted profile — clear it and show login.
         logout();
@@ -133,7 +126,7 @@ export default function Dashboard() {
       let assignments = [];
       let assignmentLoadFailed = false;
       try {
-        assignments = await base44.entities.Assignment.filter({ isApproved: true });
+        assignments = await withRetry(() => base44.entities.Assignment.filter({ isApproved: true }));
       } catch (assignErr) {
         console.error('Error loading assignments (non-fatal):', assignErr);
         assignmentLoadFailed = true;
@@ -265,18 +258,24 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" />
+      <div className="relative isolate min-h-screen">
+        <DarkGlassBackdrop />
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="animate-spin w-8 h-8 border-4 border-indigo-400 border-t-transparent rounded-full" />
+        </div>
       </div>);
 
   }
 
   if (loadError) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center">
-          <p className="text-slate-600 mb-4">Couldn't load your dashboard. Check your connection and try again.</p>
-          <Button onClick={() => { setLoading(true); loadProfile(); }}>Retry</Button>
+      <div className="relative isolate min-h-screen">
+        <DarkGlassBackdrop />
+        <div className="flex min-h-screen items-center justify-center p-4">
+          <div className="text-center">
+            <p className="mb-4 text-white/70">Couldn't load your dashboard. Check your connection and try again.</p>
+            <Button onClick={() => { setLoading(true); loadProfile(); }}>Retry</Button>
+          </div>
         </div>
       </div>
     );
@@ -286,8 +285,11 @@ export default function Dashboard() {
   // screen is already in flight when there is no profile to show.
   if (!profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" />
+      <div className="relative isolate min-h-screen">
+        <DarkGlassBackdrop />
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="animate-spin w-8 h-8 border-4 border-indigo-400 border-t-transparent rounded-full" />
+        </div>
       </div>);
   }
 
@@ -372,8 +374,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen">
-      <div className="w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
+    <div className="relative isolate min-h-screen">
+      <DarkGlassBackdrop />
+      <div className="dashboard-glass w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
