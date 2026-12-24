@@ -324,7 +324,7 @@ export default function Layout({ children, currentPageName }) {
       {currentProfile && <MusicPlayerBar profile={currentProfile} hideUI={hideNav} />}
       
       {!hideNav && (
-        <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 safe-area-pb z-40">
+        <nav className="bottom-nav-glass fixed bottom-0 left-0 right-0 safe-area-pb z-40">
           <div className="overflow-x-auto scrollbar-hide">
             <div className="flex items-center py-2 px-2 min-w-max mx-auto">
               {visibleNavItems.map((item) => {
@@ -335,13 +335,13 @@ export default function Layout({ children, currentPageName }) {
                     to={item.customPath || createPageUrl(item.name)}
                     className={cn(
                       "flex flex-col items-center py-1 px-3 rounded-xl transition-all flex-shrink-0",
-                      isActive 
-                        ? "text-indigo-600" 
-                        : "text-slate-400 hover:text-slate-600"
+                      isActive
+                        ? "text-white bg-white/10"
+                        : "text-white/60 hover:text-white/80"
                     )}
                   >
                     <item.icon className={cn("w-5 h-5", isActive && "scale-110")} />
-                    <span className="text-xs mt-1 font-medium">{item.label}</span>
+                    <span className="text-sm mt-1 font-medium">{item.label}</span>
                   </Link>
                 );
               })}
@@ -350,13 +350,13 @@ export default function Layout({ children, currentPageName }) {
                   to={createPageUrl('Admin')}
                   className={cn(
                     "flex flex-col items-center py-1 px-3 rounded-xl transition-all flex-shrink-0",
-                    currentPageName === 'Admin' 
-                      ? "text-red-600" 
-                      : "text-slate-400 hover:text-slate-600"
+                    currentPageName === 'Admin'
+                      ? "text-red-200 bg-red-500/10"
+                      : "text-white/60 hover:text-white/80"
                   )}
                 >
-                  <Shield className="w-5 h-5" />
-                  <span className="text-xs mt-1 font-medium">{roleLabel}</span>
+                  <Shield className={cn("w-5 h-5", currentPageName === 'Admin' && "scale-110")} />
+                  <span className="text-sm mt-1 font-medium">{roleLabel}</span>
                 </Link>
               )}
             </div>
