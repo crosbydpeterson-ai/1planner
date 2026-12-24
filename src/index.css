@@ -361,3 +361,50 @@
   color: #0f172a;
   box-shadow: 0 30px 70px -30px rgba(15, 23, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
+
+/* Collection page: the screen is dark glass, but the cards it composes (raffle,
+   daily rewards, reward track) were built for a light page. Their light
+   surfaces and type are remapped inside the page root only, so nothing else in
+   the app changes. */
+.rewards-glass .bg-white {
+  background: rgba(255, 255, 255, 0.1) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+}
+
+.rewards-glass .bg-slate-50,
+.rewards-glass .bg-slate-100 {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.rewards-glass .bg-purple-100 {
+  background: rgba(168, 85, 247, 0.28) !important;
+}
+
+.rewards-glass .bg-emerald-50 {
+  background: rgba(52, 211, 153, 0.16) !important;
+}
+
+.rewards-glass :is(.text-slate-900, .text-slate-800, .text-slate-700) {
+  color: #ffffff !important;
+}
+
+.rewards-glass :is(.text-slate-600, .text-slate-500) {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.rewards-glass :is(.text-slate-400, .text-slate-300) {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.rewards-glass :is(.text-purple-700, .text-purple-600) {
+  color: #e9d5ff !important;
+}
+
+.rewards-glass :is(.text-emerald-700, .text-emerald-600) {
+  color: #a7f3d0 !important;
+}
+
+.rewards-glass :is(.border-slate-100, .border-slate-200, .border-emerald-100, .border-purple-100) {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
