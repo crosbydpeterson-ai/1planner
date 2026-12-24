@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import { fetchProfileWithRetry, withRetry, getAppSettings } from '@/lib/profileLoader';
 import { checkIsAdmin } from '@/lib/profileAdmin';
 import LoadErrorCard from '@/components/common/LoadErrorCard';
+import DarkGlassBackdrop from '@/components/theme/DarkGlassBackdrop';
 import { Gift, ArrowLeft, Star, Zap, Lock, Check, Sparkles, Award, Palette, Search } from 'lucide-react';
 import LockedOverlay from '@/components/common/LockedOverlay';
 import { Button } from '@/components/ui/button';
@@ -206,9 +207,10 @@ export default function Rewards() {
 
   if (loading) {
     return (
-      <div className="rewards-glass dashboard-glass relative min-h-screen">
-        <div className="relative min-h-screen flex items-center justify-center">
-          <div className="animate-spin w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full" />
+      <div className="relative isolate min-h-screen">
+        <DarkGlassBackdrop />
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="animate-spin w-8 h-8 border-4 border-indigo-400 border-t-transparent rounded-full" />
         </div>
       </div>
     );
@@ -282,8 +284,9 @@ export default function Rewards() {
   ];
 
   return (
-    <div className="rewards-glass dashboard-glass relative min-h-screen">
-      <div className="relative w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
+    <div className="relative isolate min-h-screen">
+      <DarkGlassBackdrop />
+      <div className="dashboard-glass w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}

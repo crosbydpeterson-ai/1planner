@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Loader2 } from 'lucide-react';
+import DarkGlassBackdrop from '@/components/theme/DarkGlassBackdrop';
 import CommunityEventPanel from '@/components/events/CommunityEventPanel';
 import EventManager from '@/components/events/EventManager';
 import LockedOverlay from '@/components/common/LockedOverlay';
@@ -29,7 +30,8 @@ export default function Events() {
 
   if (loading || lockState.loading) {
     return (
-      <div className="dashboard-glass relative min-h-screen">
+      <div className="relative isolate min-h-screen">
+        <DarkGlassBackdrop />
         <div className="flex min-h-screen items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-slate-500" />
         </div>
@@ -40,8 +42,9 @@ export default function Events() {
   if (lockState.isLocked) return <LockedOverlay featureLabel="Events" message={lockState.message} lockPageConfig={lockState.lockPageConfig} featureKey="events" />;
 
   return (
-    <div className="dashboard-glass relative min-h-screen pb-28">
-      <div className="px-4">
+    <div className="relative isolate min-h-screen pb-28">
+      <DarkGlassBackdrop />
+      <div className="dashboard-glass px-4">
         <CommunityEventPanel profile={profile} />
         {!profile && (
           <p className="py-6 text-center text-sm text-slate-500">Log in to participate in events.</p>
