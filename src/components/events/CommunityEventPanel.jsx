@@ -7,7 +7,7 @@ import { CalendarRange, Clock, Loader2, Sparkles, Target } from 'lucide-react';
 import EventProgressCard from './EventProgressCard';
 import EventTierTrack from './EventTierTrack';
 
-const CHIP = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/70 px-3 py-1.5 text-sm text-slate-600 backdrop-blur-md';
+const CHIP = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/10 px-3 py-1.5 text-sm text-slate-600 backdrop-blur-md';
 
 const formatShortDate = (value) => {
   if (!value) return null;
@@ -115,9 +115,9 @@ export default function CommunityEventPanel({ profile }) {
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Hero */}
-      <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+      <section className="rounded-2xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-6">
         <div className="flex items-center gap-2 text-slate-500">
-          <Sparkles className="h-4 w-4" />
+          <Sparkles className="h-4 w-4 text-amber-300" />
           <span className="text-sm font-semibold uppercase tracking-[0.18em]">Community Event</span>
         </div>
 

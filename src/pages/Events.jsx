@@ -42,9 +42,9 @@ export default function Events() {
   if (lockState.isLocked) return <LockedOverlay featureLabel="Events" message={lockState.message} lockPageConfig={lockState.lockPageConfig} featureKey="events" />;
 
   return (
-    <div className="relative isolate min-h-screen pb-28">
+    <div className="relative isolate min-h-screen">
       <DarkGlassBackdrop />
-      <div className="dashboard-glass px-4">
+      <div className="dashboard-glass w-full px-4 pb-28 lg:px-8 xl:px-12 2xl:px-16">
         <CommunityEventPanel profile={profile} />
         {!profile && (
           <p className="py-6 text-center text-sm text-slate-500">Log in to participate in events.</p>

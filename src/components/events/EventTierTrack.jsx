@@ -13,7 +13,7 @@ export default function EventTierTrack({ tiers, currentXP, claimedIndexes, claim
   if (!tiers.length) return null;
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+    <section className="rounded-2xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-6">
       <h2 className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Reward Tiers</h2>
 
       <div className="mt-4 flex flex-col sm:flex-row sm:gap-3">

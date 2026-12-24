@@ -14,7 +14,7 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
   const isEmpty = currentXP === 0;
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-7">
+    <section className="rounded-2xl border border-slate-200 bg-white/70 p-5 shadow-xl shadow-black/20 backdrop-blur-xl sm:p-6">
       <EventJar percent={percent} />
 
       <div className="mt-6 flex items-end justify-center gap-2">
@@ -24,7 +24,7 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
 
       <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-white/10">
         <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-purple-400 via-fuchsia-400 to-amber-300 shadow-lg shadow-fuchsia-500/20"
+          className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-200 shadow-lg shadow-amber-500/20"
           initial={{ width: 0 }}
           animate={{ width: `${percent}%` }}
           transition={{ duration: 1.4, ease: 'easeOut' }}
@@ -44,7 +44,7 @@ export default function EventProgressCard({ currentXP, goal, percent }) {
         {isEmpty && (
           <Button
             asChild
-            className="mt-4 min-h-11 rounded-xl border border-slate-200 bg-white/70 px-5 text-sm font-semibold text-slate-900 shadow-lg shadow-black/20 backdrop-blur-md hover:bg-white/70"
+            className="mt-4 min-h-11 rounded-xl border border-amber-300/30 bg-amber-400/20 px-5 text-sm font-semibold text-amber-200 backdrop-blur-md hover:bg-amber-400/30"
           >
             <Link to={createPageUrl('Assignments')}>
               Go to Quests
