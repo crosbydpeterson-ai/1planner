@@ -13,7 +13,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PETS, RARITY_COLORS } from '@/components/quest/PetCatalog';
 import { THEMES } from '@/components/quest/ThemeCatalog';
 import { colorStyle } from '@/components/theme/themeUtils';
-import DarkGlassBackdrop from '@/components/theme/DarkGlassBackdrop';
 import PetAvatar from '@/components/quest/PetAvatar';
 import GlassIcon from '@/components/ui/GlassIcon';
 import MagicEggCreator from '@/components/rewards/MagicEggCreator';
@@ -207,8 +206,7 @@ export default function Rewards() {
 
   if (loading) {
     return (
-      <div className="rewards-glass relative isolate min-h-screen">
-        <DarkGlassBackdrop />
+      <div className="rewards-glass relative min-h-screen">
         <div className="relative min-h-screen flex items-center justify-center">
           <div className="animate-spin w-8 h-8 border-4 border-purple-400 border-t-transparent rounded-full" />
         </div>
@@ -284,8 +282,7 @@ export default function Rewards() {
   ];
 
   return (
-    <div className="rewards-glass relative isolate min-h-screen">
-      <DarkGlassBackdrop />
+    <div className="rewards-glass relative min-h-screen">
       <div className="relative w-full px-4 lg:px-8 xl:px-12 2xl:px-16">
         {/* Header */}
         <motion.div
