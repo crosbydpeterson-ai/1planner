@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { logAction } from '@/lib/actionLog';
-import { startSession, takeLoginNotice } from '@/lib/session';
+import { startSession, takeLoginNotice, takeLoginPrefill } from '@/lib/session';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -37,6 +37,14 @@ export default function Home() {
     // A session that expired mid-use drops the student here with a short note.
     const notice = takeLoginNotice();
     if (notice) setError(notice);
+
+    // The PIN this device already remembers is filled in, so signing back in is
+    // one tap.
+    const prefill = takeLoginPrefill();
+    if (prefill?.username) {
+      setUsername(prefill.username);
+      if (prefill.pin) setPin(prefill.pin);
+    }
 
     // Check for referral code in URL and store it in localStorage to persist across redirects
     const urlParams = new URLSearchParams(window.location.search);
@@ -351,6 +359,14 @@ export default function Home() {
       localStorage.setItem('quest_user_id', uniqueId);
       localStorage.setItem('quest_profile_id', profile.id);
       localStorage.setItem('quest_username', profile.username);
+
+      // Sign the new account in the same way the login screen does, so this
+      // device holds a real session token from the first moment.
+      try {
+        await startSession({ profileId: profile.id, passcode: pin });
+      } catch (sessionErr) {
+        console.error('Could not start session after signup:', sessionErr);
+      }
 
       onProfileSwitch();
 

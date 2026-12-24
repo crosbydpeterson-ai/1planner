@@ -282,7 +282,14 @@ export default function Dashboard() {
     );
   }
 
-  if (!profile) return null;
+  // Never leave the shell with an empty content area: the move to the login
+  // screen is already in flight when there is no profile to show.
+  if (!profile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" />
+      </div>);
+  }
 
   const themeColors = petTheme || PETS[0].theme;
 

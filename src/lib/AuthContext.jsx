@@ -1,5 +1,11 @@
 import React, { createContext, useState, useContext, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import {
+  LAST_LOGIN_KEY,
+  hasLiveSessionToken,
+  rememberForPrefill,
+  setLoginNotice,
+} from '@/lib/session';
 
 // This app uses a PIN-based profile system via localStorage (quest_profile_id),
 // NOT standard Base44 user auth. This context is the single source of truth for
@@ -59,6 +65,18 @@ export const AuthProvider = ({ children }) => {
     try {
       const profileId = localStorage.getItem(PROFILE_ID_KEY);
       if (profileId) {
+        // A remembered profile is only a session while this device still holds a
+        // live token for it. Without one the app cannot act as this student, so
+        // the profile is dropped and the login screen asks them back in — it must
+        // never render a signed-in page with nothing in it.
+        if (!hasLiveSessionToken(profileId)) {
+          rememberForPrefill();
+          clearSessionKeys();
+          setLoginNotice('Please sign in again');
+          setUser(null);
+          setIsAuthenticated(false);
+          return;
+        }
         try {
           const profiles = await base44.entities.UserProfile.filter({ id: profileId });
           if (myReqId !== reqIdRef.current) return; // stale response after logout
@@ -128,6 +146,12 @@ export const AuthProvider = ({ children }) => {
   const logout = (shouldRedirect = true) => {
     reqIdRef.current++; // invalidate any in-flight session check
     clearSessionKeys(); // only 1planner session keys, never localStorage.clear()
+    // A deliberate sign-out leaves nothing behind to prefill the login screen.
+    try {
+      localStorage.removeItem(LAST_LOGIN_KEY);
+    } catch {
+      // storage unavailable
+    }
     setUser(null);
     setIsAuthenticated(false);
     setAuthChecked(true);

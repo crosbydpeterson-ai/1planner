@@ -36,6 +36,62 @@ export const clearSession = () => {
   }
 };
 
+const LAST_LOGIN_KEY = 'quest_last_login';
+export { LAST_LOGIN_KEY };
+
+/** Reads a stored token's payload. Checking the signature is the server's job. */
+const readTokenPayload = (token) => {
+  try {
+    const [body] = String(token).split('.');
+    if (!body) return null;
+    const base64 = body.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    return JSON.parse(atob(padded));
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * True when this device holds a token that belongs to the profile and has not
+ * expired. A missing, foreign or expired token is not a session, whatever
+ * profile id happens to still be in storage.
+ */
+export const hasLiveSessionToken = (profileId) => {
+  const payload = readTokenPayload(getSessionToken());
+  if (!payload?.profileId || !payload?.expiresAt) return false;
+  if (profileId && String(payload.profileId) !== String(profileId)) return false;
+  return Math.floor(Date.now() / 1000) < Number(payload.expiresAt);
+};
+
+/**
+ * Keeps just enough to prefill the login screen — the username and the PIN this
+ * device already remembers — before a lost session is cleared. Never a session.
+ */
+export const rememberForPrefill = () => {
+  try {
+    const username = localStorage.getItem('quest_username');
+    const userId = localStorage.getItem('quest_user_id');
+    if (username && userId) localStorage.setItem(LAST_LOGIN_KEY, JSON.stringify({ username, userId }));
+  } catch {
+    // storage unavailable — the login screen simply starts empty
+  }
+};
+
+/** Reads (and clears) that prefill for the login screen. */
+export const takeLoginPrefill = () => {
+  try {
+    const raw = localStorage.getItem(LAST_LOGIN_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(LAST_LOGIN_KEY);
+    const entry = JSON.parse(raw);
+    const cached = entry?.userId ? localStorage.getItem(`pin_${entry.userId}`) : null;
+    return { username: entry?.username || '', pin: cached ? atob(cached) : '' };
+  } catch {
+    return null;
+  }
+};
+
 // One SDK client per token: the SDK attaches its headers to every call it makes,
 // so each protected function receives x-session-token.
 let cachedToken = null;
@@ -65,14 +121,18 @@ export const setLoginNotice = (message) => {
 // A lost or refused session clears everything this device remembers and leaves a
 // note for the login screen. One tap of the student's PIN gets them back in.
 export const endSessionAndNotify = (message = 'Please sign in again to continue') => {
+  rememberForPrefill();
   clearSession();
   setLoginNotice(message);
 };
 
 const handleUnauthorized = () => {
   endSessionAndNotify();
-  if (typeof window !== 'undefined' && window.location.pathname !== '/') {
-    window.location.href = '/';
+  // Always land on the login screen. Reloading is what drops the in-memory state
+  // of the page that just lost its session; leaving it mounted is what used to
+  // leave a page shell with an empty content area behind.
+  if (typeof window !== 'undefined') {
+    window.location.href = '/Home';
   }
 };
 
